@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{localStorage.removeItem("majidgo.mock.onb20")}catch(e){}</script><title>Majidgo Provence</title>
-<meta name="claude:search" content="Maquette interactive de Majidgo, une application qui recommande la mosquée sur le trajet selon l'heure de prière. Version 56 : chaque restaurant des aires du trajet indique s'il est halal ou non, et une page de don propose un don mensuel au montant libre ou un don ponctuel. Présentée dans un cadre de téléphone, avec carte, thèmes et 18 langues.">
+<meta name="claude:search" content="Maquette interactive de Majidgo, une application qui recommande la mosquée sur le trajet selon l'heure de prière. Version 57, passe visuelle complète : chaque restaurant des aires du trajet indique s'il est halal ou non, et une page de don propose un don mensuel au montant libre ou un don ponctuel. Présentée dans un cadre de téléphone, avec carte, thèmes et 18 langues.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;600;700&display=swap">
@@ -3907,6 +3907,701 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .dact56-b .ghost{min-height:44px;font-size:.86rem;font-weight:700;color:var(--ink);padding:4px 8px}
 .don56 .dseg56 button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 .dstep56 .iconbtn{margin:0;flex:0 0 auto}
+
+/* ================= v57 : passe visuelle — socle commun =================
+   Une seule échelle de coins, d'ombres et de surfaces ; retours au toucher ; la carte n'est jamais touchée. */
+:root{
+  --r57:20px; --r57-in:14px; --r57-sm:10px;
+  --hair57:color-mix(in srgb,var(--ink) 11%,transparent);
+  --tile57:color-mix(in srgb,var(--accent) 6%,var(--surface));
+  --sh57:0 0 0 1px var(--hair57),0 1px 2px rgba(10,24,19,.05),0 6px 18px -8px rgba(10,24,19,.14);
+  --sh57-cta:0 1px 2px rgba(10,24,19,.18),0 8px 18px -10px color-mix(in srgb,var(--accent) 70%,#000);
+  --ease57:cubic-bezier(.2,.8,.2,1);
+}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+#app p,#app small,#app li{text-wrap:pretty}
+#app h2,#app h3,#app h4{text-wrap:balance}
+#app time,#app .notr{font-variant-numeric:tabular-nums}
+/* bouton principal : un seul style, ombre courte */
+#app .cta{border-radius:16px;box-shadow:var(--sh57-cta);transition:transform .16s var(--ease57),filter .16s ease-out}
+/* retour au toucher */
+#app .ghost,#app .chip,#app .chipbtn,#app .srow,#app .scb37,#app .item,#app .iconbtn,#app .cgamt,#app .try36,#app .fab,#app .round,#app .seg button,#app .theme{transition:transform .16s var(--ease57),background-color .16s ease-out,box-shadow .16s ease-out,opacity .16s ease-out}
+#app .cta:active{transform:scale(.975);filter:brightness(.94)}
+#app .ghost:active,#app .srow:active,#app .scb37:active,#app .item:active,#app .try36:active{transform:scale(.985)}
+#app .chip:active,#app .chipbtn:active,#app .iconbtn:active,#app .cgamt:active,#app .fab:active,#app .round:active,#app .theme:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){#app .cta,#app .ghost,#app .chip,#app .chipbtn,#app .srow,#app .scb37,#app .item,#app .iconbtn,#app .cgamt,#app .try36,#app .fab,#app .round,#app .seg button,#app .theme{transition:none}#app button:active{transform:none!important}}
+
+/* ================= v57a : accueil, carte de réponse, haut du panneau ================= */
+/* 1. haut du panneau : la bande dorée devient un ruban net qui suit l'arrondi, avec une lueur très douce dessous */
+:root.g52 .sheet>.sheetart{height:9px;-webkit-mask:none;mask:none;z-index:2;background:linear-gradient(100deg,var(--accent) 0 34%,color-mix(in srgb,var(--accent) 45%,var(--gold)) 56%,#d9a640 78%,#ecc873)}
+:root.g52 .sheet>.sheetart>*,:root.g52 .sheet>.sheetart::after,:root.g52 .sheet::before{display:none}
+:root[dir="rtl"].g52 .sheet>.sheetart{transform:scaleX(-1)}
+:root.g52 .sheet{background:radial-gradient(120% 84px at 88% 0,color-mix(in srgb,var(--gold) 15%,transparent),transparent),radial-gradient(120% 84px at 10% 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent),var(--surface)}
+:root.g52 .grab .handle{margin:8px auto 8px}
+.sheet .steps{padding-bottom:4px}
+/* boutons de la carte : ils s'effacent quand le panneau est en plein écran, au lieu de dépasser sous l'heure de prière */
+#app>.fab{transition:opacity .18s ease-out,visibility .18s,transform .16s var(--ease57)}
+#app.full57>.fab{opacity:0;visibility:hidden;pointer-events:none}
+/* message bref : ne couvre plus le titre d'un panneau ouvert */
+.toast{max-width:min(340px,calc(100% - 32px));box-sizing:border-box;width:max-content;font-size:.84rem;line-height:1.35;padding:10px 16px;border-radius:18px;text-align:center;box-shadow:0 8px 24px -8px rgba(0,0,0,.45);animation:toast57 .28s var(--ease57)}
+#app:has(#overlayRoot>*) .toast{top:52px}
+@keyframes toast57{from{opacity:0;transform:translate(-50%,-8px)}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+
+/* 2. accueil : carte de prière un peu plus courte (le bouton entre en entier dans l'écran), ombres et coins du socle */
+#tripForm .now21{border:0;border-radius:var(--r57);box-shadow:var(--sh57)}
+:root.g52 #tripForm .now21 .prayer-card{padding-top:14px;padding-bottom:22px}
+:root.g52 #tripForm .now21 .prayer-card .timeline{margin-top:24px}
+#tripForm .now21 .prayer-card .big{line-height:1.15}
+.nowin{gap:8px;padding:14px 16px 16px}
+.nowin .domeic{width:34px;height:34px}
+.nowin .cta{margin-top:4px}
+#tripForm .trip,#tripForm .seg{border-color:transparent;box-shadow:var(--sh57);border-radius:var(--r57)}
+#tripForm .seg{padding:4px}
+#tripForm .seg button{border-radius:16px}
+#tripForm .seg button[aria-pressed="true"]{box-shadow:0 1px 3px rgba(0,0,0,.18)}
+
+/* 3. résultats */
+.view.one .view-title{align-items:flex-start}
+.view.one .view-title .tripline{align-items:flex-start}
+.view.one .view-title .tripline span{white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance}
+.view.one .view-title .tripline svg.i{margin-top:1px}
+.try36{border-color:transparent!important;box-shadow:var(--sh57)!important;border-radius:var(--r57)!important}
+/* « Autour de moi » : la grande carte des horaires répétait les pastilles de prière juste dessous ; la réponse remonte (horaires complets : pastille en haut à droite) */
+#body .view.one>.prayer-card.sky22.row57{display:none}
+
+/* la réponse : l'arche reste, tout le reste s'allège */
+.ans:not(.empty){border-width:2px;padding:20px 16px 0;gap:8px;border-radius:min(44vw,170px) min(44vw,170px) 26px 26px;box-shadow:0 10px 28px -18px rgba(10,24,19,.4)}
+.ans:not(.empty)>.domeic{width:44px;height:44px;border-radius:22px 22px 9px 9px;margin-bottom:2px}
+.ans:not(.empty)>.domeic svg{width:24px;height:24px}
+.ans .anstop{flex-wrap:wrap}
+.anstop .st2,.anstop .xbadge{min-height:32px;padding-block:3px;padding-inline:5px 12px;border-width:1px;font-size:.88rem}
+.anstop .st2 svg.i{width:22px;height:22px}
+.anstop .xbadge::before{width:17px;height:17px}
+.ans .ansname{margin:4px 0 0}
+.ans .ansaddr.ad47c{margin:0 0 4px}
+.ansnums{gap:0;border-radius:var(--r57);background:var(--tile57);padding:12px 0}
+.ansnums>div{background:none;border-radius:0;padding:0 14px;gap:3px;align-items:center;text-align:center}
+.ansnums>div+div{border-inline-start:1px solid var(--hair57)}
+.ansnums b{font-size:1.75rem;line-height:1.1;font-family:var(--f-display);font-weight:700;letter-spacing:-.02em}
+.ansnums b.en21{font-size:1.35rem;line-height:1.925rem}
+html.bigtext .ansnums{row-gap:10px}
+html.bigtext .ansnums>div+div{border-inline-start:0;border-top:1px solid var(--hair57);padding-top:10px}
+.ans .hj{margin-top:2px}
+.ans .hjmsg{justify-content:center;font-size:.9rem;font-weight:650;text-align:center;margin-top:4px}
+/* adhan et iqama : une ligne, plus deux pavés */
+.ans .iq54{margin:0;gap:0;padding:10px 0 0;border-top:1px solid var(--hair57)}
+.ans .iq54>div{flex-direction:row;justify-content:center;align-items:baseline;gap:8px;background:none;padding:0;border-radius:0}
+.ans .iq54>div+div{border-inline-start:1px solid var(--hair57)}
+.ans .iq54 small{font-size:.86rem;color:var(--ink-2)}
+.ans .iq54 b{font-size:1.06rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.ans .iq54 p{margin-top:6px;color:var(--ink-2)}
+/* « Y aller » et « Détails » côte à côte, toujours à portée du pouce pendant le défilement */
+.act57{position:sticky;bottom:-24px;z-index:3;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px;margin:2px -16px 0;padding:12px;border-radius:0 0 24px 24px;background:linear-gradient(transparent,var(--surface) 12px)}
+.act57 .cta,.act57 .ghost{margin:0!important;width:100%;min-height:54px;border-radius:16px}
+.act57 .ansbtns{display:contents}
+.act57 .ghost{border:0;background:var(--tile57);font-weight:700;padding-inline:8px}
+.act57 #goNow .gi38e{width:28px;height:28px}
+.act57 #goNow .gi38e svg.i{width:17px;height:17px}
+html.bigtext .act57{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+html.bigtext .act57 .ghost svg.i{display:none}
+html.bigtext .act57 .cta{padding-inline:8px;gap:8px}
+/* autres choix */
+.others summary{border:0;background:var(--surface);box-shadow:var(--sh57);border-radius:var(--r57);min-height:56px;box-sizing:border-box}
+.others .list{gap:0;margin-top:10px;padding:0;border-radius:var(--r57);box-shadow:var(--sh57);background:var(--surface);overflow:hidden}
+.others .list>li+li{border-top:1px solid var(--hair57)}
+.others .item{border:0;border-radius:0;box-shadow:none;background:none;min-height:60px;width:100%}
+.item .xbadge.d38e{border:0;background:var(--tile57)}
+/* autres thèmes : même ruban net, dans la couleur du thème (plus de voile délavé derrière les étapes) */
+:root:not(.g52):not(.plain) .sheet>.sheetart{bottom:auto;height:9px;-webkit-mask:none;mask:none;z-index:2;background:linear-gradient(100deg,var(--accent),color-mix(in srgb,var(--accent) 72%,var(--surface)))}
+:root:not(.g52):not(.plain) .sheet>.sheetart>*,:root:not(.g52):not(.plain) .sheet>.sheetart::after{display:none}
+:root:not(.g52):not(.plain) .sheet{background:linear-gradient(color-mix(in srgb,var(--accent) 9%,var(--surface)),var(--surface) 84px)}
+[dir="rtl"] .view.one .view-title .tripline span{text-align:right}
+#app #body .view.one .view-title .tripline,#app #body .view.one .view-title .tripline span{height:auto!important;max-height:none!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;overflow:visible!important;white-space:normal!important}
+html.bigtext #app:has(#overlayRoot>*) .toast{font-size:13px;top:46px}
+html.bigtext .act57 #goNow{font-size:1.02rem}
+
+/* ================= v57b : fiche, guidage, horaires ================= */
+.sr57{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* ---- Horaires ---- */
+#overlayRoot .panel:has(.th24) header .back{width:44px;height:44px}
+#overlayRoot .tabs24 button{min-height:44px}
+#overlayRoot .th24{border-radius:var(--r57);padding:16px 18px;gap:0}
+#overlayRoot .th24 .big{margin:2px 0 6px}
+#overlayRoot .th24 .sub{line-height:1.5;text-wrap:balance}
+#overlayRoot .th24 .sub .notr{unicode-bidi:plaintext}
+#tmBody .tmh57,#tmBody .tm24>li{display:grid;grid-template-columns:minmax(0,1fr) 4.4rem 4.4rem;column-gap:8px;align-items:center}
+#tmBody .tmh57{padding:0 16px 6px;font-size:var(--t-xs,.75rem);font-weight:700;color:var(--ink-2)}
+#tmBody .tmh57 span:not(:first-child){text-align:end}
+#tmBody .tm24{gap:0;border-radius:var(--r57);background:var(--surface);box-shadow:var(--sh57);padding:4px}
+#tmBody .tm24>li{position:relative;min-height:52px;padding:8px 12px;border-radius:0;background:none;box-shadow:none}
+#tmBody .tm24>li+li::before{content:"";position:absolute;inset-inline:12px;top:0;height:1px;background:var(--hair57)}
+#tmBody .tm24>li.now::before,#tmBody .tm24>li.now+li::before{display:none}
+#tmBody .tm24>li .tn{min-width:0;font-weight:600;font-size:var(--t-body,.9375rem);overflow-wrap:anywhere}
+#tmBody .tm24>li>b,#tmBody .tm24>li>.iqc54{display:block;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
+#tmBody .tm24>li>b{font-size:1.2rem;font-weight:700;color:var(--ink)}
+#tmBody .tm24>li>.iqc54{font-size:1rem;font-weight:600;color:var(--ink-2);font-style:normal}
+#tmBody .tm24>li.sun>b{font-size:1rem;font-weight:600;color:var(--ink-2)}
+#tmBody .tm24>li.sun .tn{color:var(--ink-2)}
+#tmBody .tm24>li.now{background:var(--accent);border-radius:16px;min-height:60px}
+#tmBody .tm24>li.now :is(.tn,em,b,.iqc54),#tmBody .tm24>li.now>:is(b,.iqc54){color:var(--accent-ink)}
+#tmBody .tm24>li.now .tn{font-weight:800}
+#tmBody .tm24>li.now>b{font-weight:800}
+#tmBody .tm24>li.next{border-radius:16px;box-shadow:inset 0 0 0 2px var(--accent)}
+#overlayRoot #tmBody h4.rh{margin:28px 2px 10px}
+#tmBody .rlist{gap:0;border-radius:var(--r57);background:var(--surface);box-shadow:var(--sh57);padding:0 16px}
+#tmBody .rlist li{background:none;border-radius:0;padding:14px 0;gap:14px;min-height:48px}
+#tmBody .rlist li+li{border-top:1px solid var(--hair57)}
+#tmBody p.small{margin:14px 2px 0;color:var(--ink-2)}
+#tmBody p.small+p.small{margin-top:4px}
+/* 7 jours */
+#tmBody .wk24{gap:0;border-radius:var(--r57);background:var(--surface);box-shadow:var(--sh57);padding:4px}
+#tmBody .wk24>div{padding:9px 6px;gap:2px;border-radius:0;background:none;grid-template-columns:1.15fr repeat(5,1fr)}
+#tmBody .wk24>div+div{border-top:1px solid var(--hair57)}
+#tmBody .wk24 .wkh span{color:var(--ink-2);min-width:0}
+#tmBody .wk24 .wkr b{font-size:.9rem;font-weight:700}
+#tmBody .wk24 .wkr .iqc54{font-size:.75rem;font-weight:500;color:var(--ink-2);margin-top:2px;white-space:nowrap;letter-spacing:-.02em}
+#tmBody .wk24 .wkr.fri{box-shadow:none;background:var(--tile57);border-radius:14px;border-top-color:transparent}
+#tmBody .wk24 .wkr.fri+.wkr{border-top-color:transparent}
+
+/* ---- Fiche ---- */
+#app #body .view.d57{gap:16px}
+#app #body .d57>.hero{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;column-gap:6px;align-items:start;margin-inline-start:-10px}
+#app #body .d57>.hero .back{width:44px;height:44px;margin:0;grid-column:1}
+#app #body .d57 .htx57{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:3px;min-width:0;padding-top:3px}
+#app #body .d57 .htx57 .eyebrow{display:flex;align-items:center;gap:5px;line-height:1.3}
+#app #body .d57 .htx57 .eyebrow svg.i{width:15px;height:15px}
+#app #body .d57 .htx57 h2{overflow-wrap:anywhere}
+#app #body .d57>.hero .fav22{grid-column:3;grid-row:1;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:0;display:grid;place-items:center;background:var(--tile57);box-shadow:inset 0 0 0 1px var(--hair57);color:var(--ink);transition:transform .16s var(--ease57),background-color .16s ease-out}
+#app #body .d57>.hero .fav22 svg.i{width:22px;height:22px}
+#app #body .d57>.hero .fav22[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+#app #body .d57>.hero .fav22[aria-pressed=true] svg.i{fill:currentColor}
+#app #body .d57>.hero .fav22:active{transform:scale(.94)}
+/* horaires d'arrivée */
+#app #body .d57 .arr57{display:flex;flex-direction:column;border-radius:var(--r57);background:var(--surface);box-shadow:var(--sh57);padding:14px 16px}
+#app #body .d57 .arr57 .facts{display:flex;align-items:flex-end;gap:0}
+#app #body .d57 .arr57 .fact{flex:1 1 auto;min-width:0;background:none;box-shadow:none;border-radius:0;padding:0 0 0 14px;padding-inline:14px 0;gap:3px}
+#app #body .d57 .arr57 .fact+.fact{border-inline-start:1px solid var(--hair57)}
+#app #body .d57 .arr57 .fact.main57{flex:1.5 1 auto;padding:0}
+#app #body .d57 .arr57 .fact small{letter-spacing:0;text-transform:none;font-size:var(--t-sm,.8125rem);color:var(--ink-2)}
+#app #body .d57 .arr57 .fact strong{font-size:1.15rem;line-height:1.2}
+#app #body .d57 .arr57 .main57 strong{font-size:2.3rem;line-height:1;letter-spacing:-.02em}
+#app #body .d57 .arr57 .hj{padding:6px 0 0}
+#app #body .d57 .arm57{display:flex;align-items:center;gap:10px 12px;margin-top:10px}
+#app #body .d57 .arm57 .anstop{flex:0 0 auto;flex-wrap:nowrap}
+#app #body .d57 .arm57 .hjmsg{flex:1;min-width:0;display:block;margin:0;font-size:var(--t-sm,.8125rem);font-weight:600;line-height:1.4}
+#app #body .d57 .arm57 .hjmsg svg.i{display:none}
+html.bigtext #app #body .d57 .arm57,html.bigtext #app #body .d57 .arr57 .facts{flex-wrap:wrap}
+html.bigtext #app #body .d57 .arm57 .hjmsg{flex-basis:100%}
+html.bigtext #app #body .d57 .arr57 .main57{flex-basis:100%;margin-bottom:12px}
+html.bigtext #app #body .d57 .arr57 .main57+.fact{border:0;padding:0}
+#app #body .d57 .arr57 .verdict{margin-top:10px}
+#app #body .d57 [hidden]{display:none}
+#app #body .d57>.tags .tag{color:var(--ink);background:var(--tile57)}
+/* applis de guidage : une barre, pas quatre boîtes */
+#app #body .d57>.navs{gap:0;border-radius:var(--r57);background:var(--surface);box-shadow:var(--sh57);overflow:hidden}
+#app #body .d57>.navs>*{border:0;border-radius:0;background:none;min-width:0}
+#app #body .d57>.navs>*+*{border-inline-start:1px solid var(--hair57)}
+#app #body .d57>.navs>*:active{background:var(--tile57)}
+#app #body .d57>.ghost{margin-top:0}
+#app #body .d57>.shareinfo{margin-top:-6px}
+/* sections */
+#app #body .d57 .grp57{border-radius:var(--r57);background:var(--surface);box-shadow:var(--sh57)}
+#app #body .d57 .grp57>.card{background:none;box-shadow:none;border:0;border-radius:0;padding:18px 16px;margin:0}
+#app #body .d57 .grp57>.card+.card{border-top:1px solid var(--hair57)}
+#app #body .d57 .grp57 h3{display:flex;align-items:center;gap:8px}
+#app #body .d57 .grp57 h3 svg.i{color:var(--accent)}
+#app #body .d57 .fgrid{display:flex;flex-direction:column;gap:0}
+#app #body .d57 .fi{display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;row-gap:0;align-items:center;min-height:52px;padding:8px 0;border:0;border-radius:0;background:none}
+#app #body .d57 .fi+.fi{border-top:1px solid var(--hair57)}
+#app #body .d57 .fi .fic{grid-row:1/3;width:32px;height:32px;margin:0;border-radius:10px;background:var(--tile57);color:var(--accent)}
+#app #body .d57 .fi:not(.nv) .fic{background:var(--accent);color:var(--accent-ink)}
+#app #body .d57 .fi>b{grid-column:2;grid-row:1/3;color:var(--ink);font-size:var(--t-body,.9375rem);font-weight:600}
+#app #body .d57 .fi .fv{grid-column:3;grid-row:1;text-align:end;font-size:var(--t-sm,.8125rem);font-weight:700}
+#app #body .d57 .fi small{grid-column:3;grid-row:2;text-align:end}
+#app #body .d57 .fi:not(:has(small)) .fv{grid-row:1/3}
+#app #body .d57 .vbadg20{margin-top:8px;padding-top:14px;border-top:1px solid var(--hair57)}
+#app #body .d57 .kv{gap:0}
+#app #body .d57 .kv :is(dt,dd){padding:10px 0}
+#app #body .d57 .kv dt{padding-inline-end:12px}
+#app #body .d57 .kv :is(dt,dd):not(:first-of-type){border-top:1px solid var(--hair57)}
+#app #body .d57 .report .opts button{min-height:44px;padding-inline:16px}
+#app #body .d57 .iq54t{gap:0}
+#app #body .d57 .iq54t>div{padding:10px 0;border-radius:0;background:none;grid-template-columns:minmax(0,1fr) 4.4rem 4.4rem;column-gap:8px}
+#app #body .d57 .iq54t>div+div{border-top:1px solid var(--hair57)}
+#app #body .d57 .iq54t>.h{padding-block:4px 6px}
+#app #body .d57 .iq54t>.h span{color:var(--ink-2)}
+#app #body .d57 .iq54t :is(b,span):not(:first-child){text-align:end}
+#app #body .d57 .iq54t b:last-child{font-weight:600;color:var(--ink-2)}
+
+/* ---- Guidage ---- */
+#app #body .n57 .navcard{border-radius:var(--r57);padding:18px;gap:0;box-shadow:var(--sh57-cta)}
+#app #body .n57 .navcard :is(.lbl,.sub){opacity:1}
+#app #body .n57 .navcard .lbl{font-size:var(--t-sm,.8125rem);letter-spacing:.01em;text-transform:none;font-weight:600}
+#app #body .n57 .navcard h2{font-size:1.5rem;line-height:1.2;margin-top:2px;overflow-wrap:anywhere}
+#app #body .n57 .navcard .sub:not(.sr57){margin-top:8px;font-size:var(--t-body,.9375rem)}
+#app #body .n57 .nm57{display:flex;flex-wrap:wrap;gap:8px 0;margin-top:16px}
+#app #body .n57 .nm57>div{flex:1 1 0;min-width:max-content;display:flex;flex-direction:column;gap:2px}
+#app #body .n57 .nm57>div+div{border-inline-start:1px solid color-mix(in srgb,currentColor 30%,transparent);padding-inline-start:18px}
+#app #body .n57 .nm57 small{font-size:var(--t-sm,.8125rem);font-weight:600}
+#app #body .n57 .nm57 b{font-family:var(--f-display);font-size:2.1rem;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app #body .n57 .navcard .prog{margin-top:16px}
+#app #body .n57 .nu57{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;margin-top:14px;font-size:1.1rem;font-weight:600;line-height:1.35}
+#app #body .n57 .nu57 b{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}
+#app #body .n57 .mv57{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid color-mix(in srgb,currentColor 30%,transparent)}
+#app #body .n57 .mv57 .man25{margin-top:0}
+#app #body .n57 .mv57 .then25{margin-bottom:0;font-size:1rem}
+#app #body .n57 .nf57{display:flex;flex-direction:column;gap:2px;padding-inline:4px;color:var(--ink-2);font-size:var(--t-sm,.8125rem);line-height:1.4}
+#app #body .n57 .nf57 .dk{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+#app #body .n57 .nf57 svg.i{width:20px;height:20px}
+#app #body .n57 .kv{gap:0;border-radius:var(--r57);background:var(--surface);box-shadow:var(--sh57);padding:2px 16px}
+#app #body .n57 .kv :is(dt,dd){padding:12px 0}
+#app #body .n57 .kv dt{padding-inline-end:14px}
+#app #body .n57 .kv :is(dt,dd):not(:first-of-type){border-top:1px solid var(--hair57)}
+@media (prefers-reduced-motion:reduce){#app #body .d57>.hero .fav22{transition:none}#app #body .d57>.hero .fav22:active{transform:none}}
+
+.cap57{display:block}.cap57::first-letter{text-transform:uppercase}
+#app #body .d57 .arm57 .hjmsg .l57{display:block}
+#app #body .d57 .fiche .vbadg20{margin-top:0}
+:root[dir="rtl"] #app #body .n57 .navcard h2{text-align:right}
+:root[dir="rtl"] #app #body .n57 .kv dd{text-align:left}
+/* avec une manœuvre : elle passe devant, le reste se resserre */
+#app #body .n57 .navcard:has(.mv57){padding:16px 18px}
+#app #body .n57 .navcard:has(.mv57) h2{font-size:1.15rem;margin-top:0}
+#app #body .n57 .navcard:has(.mv57) .nm57{margin-top:10px}
+#app #body .n57 .navcard:has(.mv57) .nm57 b{font-size:1.6rem}
+#app #body .n57 .navcard:has(.mv57) .prog{margin-top:12px}
+#app #body .n57 .navcard:has(.mv57) .nu57{margin-top:10px}
+#app #body .n57 .navcard .mv57{margin-bottom:12px;padding-bottom:12px}
+
+#tmBody .wk24 .iql57{display:block;font-style:normal;font-size:.75rem;font-weight:500;color:var(--ink-2);line-height:1.2;margin-top:2px}
+#tmBody .wk24 .wkr>span{line-height:1.45}
+/* très grand texte */
+html.bigtext #tmBody .tmh57,html.bigtext #tmBody .tm24>li{grid-template-columns:minmax(0,1fr) 3.1rem 3.1rem;column-gap:6px}
+html.bigtext #tmBody .tm24>li .tn{font-size:.88rem;overflow-wrap:break-word;hyphens:auto}
+html.bigtext #tmBody .tm24>li>b{font-size:1.05rem}
+html.bigtext #tmBody .tm24>li>.iqc54,html.bigtext #tmBody .tm24>li.sun>b{font-size:.92rem}
+html.bigtext #tmBody .wk24>div{padding-inline:2px;gap:0;grid-template-columns:.95fr repeat(5,1fr)}
+html.bigtext #tmBody .wk24 .wkh span{font-size:.56rem}
+html.bigtext #tmBody .wk24 .wkr>span{font-size:.62rem}
+html.bigtext #tmBody .wk24 .wkr b{font-size:.72rem}
+html.bigtext #tmBody .wk24 .wkr :is(.iqc54,.iql57){font-size:.64rem}
+html.bigtext #app #body .d57 .fi>b{grid-row:1}
+html.bigtext #app #body .d57 .fi{grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto;padding-block:12px}
+html.bigtext #app #body .d57 .fi .fv{grid-column:2;grid-row:2;text-align:start}
+html.bigtext #app #body .d57 .fi small{grid-column:2;grid-row:3;text-align:start}
+html.bigtext #app #body .n57 .nm57 b{font-size:1.5rem}
+html.bigtext #app #body .n57 .nm57>div+div{padding-inline-start:12px}
+#app #body .d57 .opts button{min-height:44px;min-width:52px}
+
+/* ================= v57c : mode voyage =================
+   Une ligne du temps, une seule épaisseur de carte ; ordre de lecture : heure, nom, détails. */
+
+/* ---- accueil : lien « Mode voyage » et formulaire voyage ---- */
+#app .vlink{min-height:44px;gap:8px;padding:0 4px}
+#app .vlink .i{width:20px;height:20px;color:var(--accent)}
+#tripForm .vmini{gap:8px;min-height:44px;padding:0 4px 0 14px;border:0;background:var(--tile57);box-shadow:inset 0 0 0 1px var(--hair57);box-sizing:border-box}
+[dir=rtl] #tripForm .vmini{padding:0 14px 0 4px}
+#tripForm .vmini .i{width:18px;height:18px}
+#tripForm .vmini .linkbtn{min-height:44px;padding-inline:10px;color:var(--ink)}
+#tripForm .seg.travel,.v57c .seg.travel{border-radius:16px;padding:4px}
+#tripForm .seg.travel button,#body .v57c .seg.travel button{min-height:44px;border-radius:12px;box-shadow:none;font-weight:700}
+#tripForm .seg.travel ~ .vnote,#body .v57c .vnote{font-size:var(--t-sm);line-height:1.45;font-weight:400;color:var(--ink-2)}
+#tripForm .when36{grid-template-columns:auto 1fr auto;column-gap:8px;row-gap:2px;padding:10px 8px 10px 16px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+[dir=rtl] #tripForm .when36{padding:10px 16px 10px 8px}
+#tripForm .when36 > .muted{grid-column:1/3;color:var(--ink-2)}
+#tripForm .when36 > b{grid-row:2;font-weight:600;font-size:var(--t-body)}
+#tripForm .when36 > b + b{font-family:var(--f-display);font-weight:800;font-variant-numeric:tabular-nums}
+#tripForm .when36 > .dep36home{grid-column:3;grid-row:1/3;min-height:44px}
+
+/* ---- en-tête ---- */
+#body .v57c{--pad57:14px}
+#body .v57c .view-title{align-items:flex-start;gap:8px}
+#body .v57c .view-title .back{position:relative;margin-top:-2px}
+#body .v57c .view-title .back::after{content:"";position:absolute;inset:-4px;height:44px;border-radius:50%}
+#body .v57c .tripline{align-items:flex-start;gap:6px;margin-top:4px;line-height:1.35;color:var(--ink-2);font-weight:500}
+#body .v57c .tripline .i{flex:none;margin-top:1px}
+#body .v57c .tripline span{white-space:normal;overflow:visible;text-wrap:balance;overflow-wrap:anywhere}
+
+/* ---- résumé : une seule bande, quatre colonnes ---- */
+#body .v57c .vsum{gap:0;grid-template-columns:repeat(4,auto);border-radius:var(--r57);background:var(--surface);box-shadow:var(--sh57);overflow:hidden}
+#body .v57c .vsum > *{border:0;border-radius:0;background:transparent;padding:12px 8px 12px 12px;gap:2px;justify-content:flex-start;box-shadow:none;margin:0}
+[dir=rtl] #body .v57c .vsum > *{padding:12px 12px 12px 8px}
+#body .v57c .vsum > * + *{border-inline-start:1px solid var(--hair57)}
+#body .v57c .vsum small{font-size:var(--t-xs);letter-spacing:.02em;text-transform:none;font-weight:600;line-height:1.3;color:var(--ink-2)}
+#body .v57c .vsum b{font-size:1.125rem;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+#body .v57c .vsum .dep36{background:var(--tile57)}
+#body .v57c .vsum .dep36-e{margin-top:2px;font-size:var(--t-xs);line-height:1.3;color:var(--ink);white-space:nowrap}
+#body .v57c .vsum .dep36:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:var(--r57) 0 0 var(--r57)}
+
+/* ---- frise : posée sur la page, sans pavé ---- */
+#body .v57c .frise27{margin:0;padding:0 4px;border-radius:0;background:none}
+#body .v57c .fr38 .fbar{height:6px;border-radius:3px;margin:16px 0 0;background:color-mix(in srgb,var(--ink) 16%,var(--surface))}
+#body .v57c .fr38.hasup .fbar{margin-top:40px}
+#body .v57c .fr38 .fn{border-color:var(--surface)}
+#body .v57c .fr38 .fb.nm38 .fn{border:2px solid var(--accent);box-shadow:0 0 0 2px var(--surface)}
+#body .v57c .fr38 .fb.pz{box-shadow:0 0 0 2px var(--surface);min-width:6px}
+#body .v57c .fticks{margin-top:14px;height:16px}
+#body .v57c .ft{font-size:var(--t-xs);font-weight:600;line-height:16px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+#body .v57c .flg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:var(--t-xs);font-weight:500;color:var(--ink-2)}
+#body .v57c .flg > span{gap:6px;min-height:20px}
+#body .v57c .flg .k.dr{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,var(--surface))}
+#body .v57c .flg .k.pz{height:10px}
+
+/* ---- ligne du temps ---- */
+#body .v57c .vtl{margin-top:4px;display:flex;flex-direction:column;gap:20px}
+#body .v57c .vtl::before{content:none}
+#body .v57c .vev{margin:0;padding-inline-start:40px}
+#body .v57c .vev:not(:last-child)::before{content:"";position:absolute;inset-inline-start:13px;top:16px;bottom:-32px;width:2px;background:color-mix(in srgb,var(--ink) 16%,var(--surface))}
+#body .v57c .vdot{width:28px;height:28px;top:12px;border-width:2px;border-color:color-mix(in srgb,var(--ink) 26%,var(--surface));box-shadow:0 0 0 4px var(--surface)}
+#body .v57c .vdot.n{border-color:var(--accent)}
+#body .v57c .vdot.p{border-color:var(--accent)}
+#body .v57c .vdot.s{border-style:dashed;border-color:var(--ink-2)}
+#body .v57c .vdot.a,#body .v57c .vdot.b{width:20px;height:20px;inset-inline-start:4px;top:2px}
+#body .v57c .vdot.a{border:5px solid var(--route)}
+#body .v57c .vdot.b{border:0;background:var(--route)}
+#body .v57c .vev.info > .vdot{top:0}
+
+/* départ, arrivée, prière sans mosquée : du texte posé sur la ligne, pas de carte autour */
+#body .v57c .vev.ends > .vcard,#body .v57c .vev.info > .vcard{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
+#body .v57c .vev.ends > .vcard{gap:2px}
+#body .v57c .vev.info > .vcard{gap:8px}
+#body .v57c .vev.info > .vcard > .vtop{min-height:28px}
+#body .v57c .vt{font-size:var(--t-body);line-height:24px;font-weight:600}
+#body .v57c .vt b{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;margin-inline-end:6px}
+#body .v57c .vev.ends .addr{font-size:var(--t-sm);color:var(--ink-2)}
+#body .v57c .vev.ends small.muted{font-size:var(--t-xs);color:var(--ink-2)}
+#body .v57c .dep36row{align-self:flex-start;min-height:44px;margin-top:8px;border-radius:14px}
+#body .v57c .vbadge{font-size:var(--t-sm);padding:4px 12px;line-height:20px}
+#body .v57c .vbadge.soft{border:0;background:var(--accent-soft);color:var(--ink)}
+#body .v57c .vwin{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+/* cartes : une seule surface, une ombre courte */
+#body .v57c .vev:not(.ends):not(.info) > .vcard{border:0;border-radius:var(--r57);box-shadow:var(--sh57);background:var(--surface);padding:var(--pad57)}
+
+/* choix « ou » : deux cartes au même niveau */
+#body .v57c .or38{margin:0}
+#body .v57c .opt38{border:0;border-radius:var(--r57);box-shadow:var(--sh57);padding:var(--pad57);gap:8px}
+#body .v57c .vev.sug .opt38{border-radius:var(--r57-in);box-shadow:none;background:var(--tile57);padding:12px}
+#body .v57c .ok38{top:12px;inset-inline-end:12px;width:24px;height:24px;border:0;background:var(--accent-soft);font-size:var(--t-xs)}
+#body .v57c .opt38 .small{font-size:var(--t-sm);line-height:1.45;color:var(--ink)}
+#body .v57c .ou38{margin:8px 0;gap:12px}
+#body .v57c .ou38::before,#body .v57c .ou38::after{height:1px;background:var(--hair57)}
+#body .v57c .ou38 span{border:0;background:var(--accent-soft);padding:4px 14px;line-height:16px}
+
+/* ---- pause conseillée / ajoutée ---- */
+#body .v57c .pz36{gap:8px}
+#body .v57c .pz36-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px}
+#body .v57c .pz36-top > .pz36-clock{grid-column:1;grid-row:1;flex-direction:row;align-items:baseline;gap:6px;min-width:0;line-height:28px}
+#body .v57c .pz36-clock b{font-size:1.5rem;letter-spacing:-.02em;line-height:28px}
+#body .v57c .pz36-clock small{margin:0;font-size:var(--t-sm);line-height:20px;white-space:nowrap}
+#body .v57c .pz36-top > .pz36-k{display:contents}
+#body .v57c .pz36-k .sg36{grid-column:2;grid-row:1;align-self:center;justify-self:end}
+#body .v57c .pz36-k > b{grid-column:1;grid-row:2;font-size:var(--t-sm);line-height:20px;font-weight:600;color:var(--ink-2)}
+#body .v57c .pz36-k > .pz36-d{grid-column:2;grid-row:2;justify-self:end;font-size:var(--t-sm);line-height:20px;font-weight:700;color:var(--ink);white-space:nowrap}
+#body .v57c .pz36-top > .iconbtn{grid-column:2;grid-row:1;justify-self:end;width:44px;height:44px;margin:-8px -8px -8px 0;border:0;box-shadow:none;background:none}
+[dir=rtl] #body .v57c .pz36-top > .iconbtn{margin:-8px 0 -8px -8px}
+#body .v57c .sg36{border:0;background:var(--gold-soft);color:var(--ink);padding:4px 10px 4px 7px;line-height:16px;letter-spacing:.03em}
+[dir=rtl] #body .v57c .sg36{padding:4px 7px 4px 10px;letter-spacing:0}
+#body .v57c .pz36-name{line-height:1.3;letter-spacing:-.005em;margin-top:4px}
+#body .v57c .pz36-road{display:block;margin-top:-4px;font-size:var(--t-sm);line-height:24px;font-weight:500;color:var(--ink)}
+#body .v57c .rb36{line-height:18px;padding:1px 7px;margin-inline-end:4px;vertical-align:baseline}
+#body .v57c .km57{white-space:nowrap}
+#body .v57c .kp57{display:inline-block;max-width:100%}
+#body .v57c .pz36-drive,#body .v57c .gap38{gap:8px;font-weight:500;line-height:1.45;color:var(--ink)}
+#body .v57c .pz36-drive .i,#body .v57c .gap38 .i{width:16px;height:16px;margin-top:1px;color:var(--ink-2)}
+#body .v57c .gap38 + .pz36-drive{margin-top:-2px}
+#body .v57c .svc36{gap:6px;margin-block:4px}
+#body .v57c .sv36{border:0;background:var(--tile57);padding:4px 10px 4px 8px;line-height:20px;font-weight:500}
+[dir=rtl] #body .v57c .sv36{padding:4px 8px 4px 10px}
+#body .v57c .sv36.key{background:var(--accent-soft);font-weight:700}
+#body .v57c .sv36.no{background:none;box-shadow:none;outline:1.5px dashed var(--ink-3);outline-offset:-1.5px}
+#body .v57c .br36,#body .v57c .src36{font-size:var(--t-xs);line-height:1.45;color:var(--ink-2)}
+#body .v57c .br36 > span:first-child,#body .v57c .src36 > span:first-child{font-weight:600}
+#body .v57c .src36 a{color:var(--ink);font-weight:600}
+#body .v57c .nf38{border:0;border-radius:var(--r57-in);background:var(--tile57);padding:10px 12px;gap:8px;font-size:var(--t-sm);font-weight:500;line-height:1.45}
+#body .v57c .nf38 .i{width:16px;height:16px;margin-top:1px}
+
+/* encadré halal : le plus visible de la carte, bandeau de titre plein */
+#body .v57c .hl56{gap:0;margin:4px 0;padding:0;border-radius:var(--r57-in);overflow:hidden}
+#body .v57c .hl56-h{padding:10px 12px;background:var(--warn-soft);gap:10px}
+#body .v57c .hl56.good .hl56-h{background:var(--ok-soft)}
+#body .v57c .hl56-h b{text-wrap:balance;font-size:var(--t-body)}
+#body .v57c .hl56-l{gap:0;padding:0 12px}
+#body .v57c .hl56-l li{padding:12px 0;gap:4px;border-top:0}
+#body .v57c .hl56-l li + li{border-top:1px solid var(--line)}
+#body .v57c .hl56-r > b{font-size:var(--t-body)}
+#body .v57c .hl56-l small{font-size:var(--t-sm);line-height:1.4;font-weight:400}
+#body .v57c .hl56-l small.veg56{font-weight:600}
+#body .v57c .hl56-l small.hs56,#body .v57c .hl56-f{font-size:var(--t-xs)}
+#body .v57c .hl56-f{padding:10px 12px;border-top:1px solid var(--line);line-height:1.4}
+
+/* boutons d'ajout : clairs et larges, mais le vert plein reste à la prière */
+#body .v57c .cta.sm36{min-height:48px;border-radius:var(--r57-in);margin-top:4px}
+#body .v57c .cta.sm36[data-sug36]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 60%,transparent);font-weight:700}
+#body .v57c .cta.sm36[data-sug36] .i{color:var(--accent)}
+
+/* ---- mosquée de l'étape ---- */
+#body .v57c .vev.pray > .vcard.hero36{gap:12px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 55%,var(--surface)),0 1px 2px rgba(10,24,19,.05),0 8px 20px -10px rgba(10,24,19,.18)}
+#body .v57c .vev.pray > .vcard.hero36.focus{box-shadow:0 0 0 2.5px var(--accent),0 8px 20px -10px rgba(10,24,19,.18)}
+#body .v57c .hero36 > .vtop{min-height:24px;justify-content:space-between}
+#body .v57c .hero36 .vwin{font-size:var(--t-sm)}
+#body .v57c .mb38{width:44px;height:44px;box-shadow:none}
+#body .v57c .mh38{align-items:flex-start}
+#body .v57c .hero36 .k36{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink-2)}
+#body .v57c .mt38 .h36{font-size:1.1875rem;line-height:1.25;overflow-wrap:anywhere}
+#body .v57c .mt38 .addr{font-size:var(--t-sm);line-height:1.4;color:var(--ink-2)}
+#body .v57c .dr36{background:none;padding:0;border-radius:0;font-size:var(--t-sm);font-weight:500;gap:8px;align-items:flex-start;line-height:20px}
+#body .v57c .dr36 .i{color:var(--ink-2);width:20px;height:20px}
+#body .v57c .dr36 b{font-size:var(--t-body)}
+#body .v57c .dr36 .sub{white-space:nowrap;color:var(--ink-2)}
+#body .v57c .facts{gap:0;border-radius:var(--r57-in);background:var(--tile57);overflow:hidden}
+#body .v57c .fact{background:none;box-shadow:none;border-radius:0;padding:10px 6px 10px 12px;gap:2px}
+[dir=rtl] #body .v57c .fact{padding:10px 12px 10px 6px}
+#body .v57c .fact + .fact{border-inline-start:1px solid var(--hair57)}
+#body .v57c .fact small{text-transform:none;letter-spacing:0;font-weight:600;line-height:1.3}
+#body .v57c .fact strong{font-size:1.125rem;line-height:1.3;letter-spacing:-.01em}
+#body .v57c .w36{gap:8px;font-weight:500;line-height:1.45}
+#body .v57c .w36 .i{width:18px;height:18px;margin-top:0}
+#body .v57c .w36.ok .i{color:var(--ok)}
+#body .v57c .nop36{order:1;border:0;background:none;padding:0;border-radius:0;font-size:var(--t-xs);font-weight:500;color:var(--ink-2)}
+#body .v57c .nop36 .i{width:16px;height:16px;margin-inline:1px}
+#body .v57c .hero36 > .lk36,#body .v57c .hero36 > .alt36,#body .v57c .hero36 > .near36,#body .v57c .hero36 > .nop36 ~ .vchoice{order:2}
+#body .v57c .lk36{gap:8px}
+#body .v57c .lk36 .l36{flex:1 1 auto;justify-content:center;min-height:44px;border-radius:14px;font-size:var(--t-sm);white-space:normal;text-align:center;line-height:1.2}
+#body .v57c .lk36:empty{display:none}
+
+/* listes dépliantes : une ligne séparée d'un filet, plus de boîte */
+#body .v57c .alt36,#body .v57c .near36{border:0;border-top:1px solid var(--hair57);border-radius:0;background:none;box-shadow:none;margin:0 calc(-1*var(--pad57));padding:0 var(--pad57)}
+#body .v57c .hero36 > details:last-child{margin-bottom:calc(-1*var(--pad57))}
+#body .v57c .hero36 > details + details{margin-top:-12px}
+#body .v57c .alt36 > summary{display:grid;grid-template-columns:20px minmax(0,1fr) auto 12px;gap:0 10px;align-items:center;min-height:56px;padding:8px 0;font-size:var(--t-body)}
+#body .v57c .alt36 > summary .i{grid-column:1;grid-row:1/3;width:20px;height:20px}
+#body .v57c .alt36 > summary .s36{grid-column:2;grid-row:1;align-self:end;line-height:1.3}
+#body .v57c .alt36 > summary .s36.sub{grid-row:2;align-self:start;font-size:var(--t-sm);color:var(--ink-2)}
+#body .v57c .alt36 > summary .n36{grid-column:3;grid-row:1/3;margin:0}
+#body .v57c .alt36 > summary::after{position:static;grid-column:4;grid-row:1/3;margin:0;justify-self:center;translate:0 -2px}
+#body .v57c .alt36[open] > summary::after{translate:0 3px}
+#body .v57c .alt36 .n36{direction:ltr}
+#body .v57c .near36 > summary{padding:10px 0!important;min-height:64px;flex-wrap:nowrap;gap:12px;border-bottom:0}
+#body .v57c .near36 .cv38{border:0;background:var(--tile57);width:32px;height:32px}
+#body .v57c .near36 .sb49 > small{align-items:flex-start}
+#body .v57c .near36 .nm49{white-space:normal;overflow:visible}
+#body .v57c .al36,#body .v57c .nl36{padding:0 0 var(--pad57);gap:0}
+#body .v57c .al36 > li,#body .v57c .nl36 > li{background:none;border-radius:0;padding:12px 0;gap:12px}
+#body .v57c .al36 > li + li,#body .v57c .nl36 > li + li{border-top:1px solid var(--hair57)}
+#body .v57c .al36 > li:first-child,#body .v57c .nl36 > li:first-child{padding-top:4px}
+#body .v57c .al36 > li:last-child,#body .v57c .nl36 > li:last-child{padding-bottom:0}
+#body .v57c .t36 > b{font-size:var(--t-body);line-height:1.3}
+#body .v57c .t36 small{font-size:var(--t-xs);line-height:1.4}
+#body .v57c .t36 small.d36{font-size:var(--t-sm);font-weight:500}
+#body .v57c .t36 small.d36 b{font-size:inherit}
+#body .v57c .t36 small.d36 .i{margin-top:2px;color:var(--ink-2)}
+#body .v57c .th36{border-radius:var(--r57-sm)}
+#body .v57c .pk36{min-height:44px;border-radius:14px;margin-top:6px}
+
+/* lieux à voir (Découverte) */
+#body .v57c .pv39{border-radius:var(--r57-in);box-shadow:none;outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}
+#body .v57c .pc39{font-size:12px}
+#body .v57c .pa49::after{content:"";position:absolute;inset:-9px;height:44px}
+#body .v57c .cp38{border:0;background:none;padding:0;font-size:var(--t-sm);font-weight:500;gap:8px}
+#body .v57c .cp38 b{font-size:inherit}
+#body .v57c .cp38 .i{width:16px;height:16px;color:var(--ink-2)}
+#body .v57c .ty38 > *{font-size:var(--t-xs)}
+#body .v57c .lk38{gap:8px;margin-top:6px}
+#body .v57c .lk38 .chipbtn{min-height:44px;border-radius:14px}
+#body .v57c .cr38,#body .v57c .cr39,#body .v57c .nt36{font-size:12px!important;color:var(--ink-2)!important}
+#body .v57c .near38 .nt36{padding:0 0 var(--pad57)}
+
+[dir=rtl] #body .v57c .addr,[dir=rtl] #body .v57c .t36 > :is(b,small),[dir=rtl] #body .v57c .pz36-name{text-align:right}
+
+/* ---- coin calme pour prier ---- */
+#body .v57c .calm38:not(.done){margin:0;border:0;border-radius:var(--r57);background:var(--surface);box-shadow:var(--sh57);padding:var(--pad57);gap:8px}
+#body .v57c .calm38 .h38{padding-inline-end:0;font-size:var(--t-sm);font-weight:600;color:var(--ink-2)}
+#body .v57c .calm38 .pz36-name{margin-top:-2px}
+#body .v57c .calm38 .small{font-size:var(--t-sm);line-height:1.45}
+#body .v57c .calm38.done{border:0;border-radius:var(--r57-in);background:var(--accent-soft);margin:0}
+#body .v57c .vacts27{margin:0}
+#body .v57c .vacts27 .ghost{border-radius:14px}
+
+/* arrêt combiné prière + pause */
+#body .v57c .cs36{border:0;border-radius:var(--r57-in);background:var(--tile57);padding:12px}
+#body .v57c .cs36-ic{border-color:color-mix(in srgb,var(--ink) 26%,var(--surface))}
+#body .v57c .cs36-f .linkbtn{min-height:44px}
+#body .v57c .cs36-f{margin-bottom:-8px}
+
+/* ---- bas de page ---- */
+#body .v57c .bt38{margin:8px 0 0;gap:8px}
+#body .v57c .bt38 > .ghost{border-radius:16px;min-height:52px}
+#body .v57c .mockflag{font-size:var(--t-xs);line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #body .v57c .pv39{outline-color:rgba(255,255,255,.12)}}
+:root[data-theme="dark"] #body .v57c .pv39{outline-color:rgba(255,255,255,.12)}
+
+/* textes agrandis */
+html.bigtext #body .v57c .vsum{grid-template-columns:1fr 1fr}
+html.bigtext #body .v57c .vsum > :nth-child(3){border-inline-start:0}
+html.bigtext #body .v57c .vsum > :nth-child(n+3),html.bigtext #body .v57c .fact:nth-child(3){border-top:1px solid var(--hair57)}
+html.bigtext #body .v57c .fact:nth-child(3){border-inline-start:0;grid-column:1/-1}
+
+/* ---- feuille « Ajouter une pause » : heures en colonnes ---- */
+#app #pk,#app #pt{gap:8px}
+#app #pk .chipbtn{min-height:44px;border-radius:14px}
+#app #pt{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.1em,1fr))}
+#app #pt .chipbtn{min-height:44px;padding:0 4px;justify-content:center;border-radius:12px;font-variant-numeric:tabular-nums}
+html.bigtext #tripForm .when36 > .dep36home{grid-column:1/-1;grid-row:3;width:100%;margin-top:8px}
+html.bigtext #tripForm .when36{padding-inline:12px}
+html.bigtext #body .v57c .pk36{white-space:normal;line-height:1.25;max-width:100%;padding-block:6px}
+#body .v57c .hero36 .facts{grid-template-columns:repeat(3,auto)}
+html.bigtext #body .v57c .hero36 .facts{grid-template-columns:1fr 1fr}
+#body .v57c .cta.sm36 .notr{white-space:nowrap}
+#body .v57c :is(.pz36-drive,.gap38) .notr{white-space:nowrap}
+
+/* ================= v57d : Réglages ================= */
+/* s57d est posé sur le panneau des réglages et de la Qibla : le panneau Horaires n'est pas concerné */
+#overlayRoot .s57d{height:88%;
+  --ic57:color-mix(in srgb,var(--accent) 12%,var(--surface));
+  --icc57:color-mix(in srgb,var(--accent) 78%,var(--ink));
+  --sel57:color-mix(in srgb,var(--accent) 9%,var(--surface));
+  --ring57:0 0 0 2px var(--accent);
+  --off57:color-mix(in srgb,var(--ink) 52%,var(--surface))}
+/* en-tête et rythme vertical : 12 entre deux blocs, 28 avant un titre, 10 après */
+#overlayRoot .s57d header{padding:14px 18px 10px}
+#overlayRoot .s57d .hback{flex:none;width:44px;height:44px;margin:0;margin-inline:-6px 0;background:var(--ic57);background-clip:padding-box;border:3px solid transparent;box-sizing:border-box;color:var(--ink);border-radius:50%}
+#overlayRoot .s57d header>.back{width:44px;height:44px;margin-inline-end:-6px;border-radius:var(--r57-in)}
+#overlayRoot .s57d .pbody{padding:6px 18px calc(32px + env(safe-area-inset-bottom,0px));gap:12px}
+#overlayRoot .s57d :is(.sup22,.al43,.cg35,.cgsec,.q34,.pv38f,.rsec,.sgroup:not(.sg35)){gap:12px}
+#overlayRoot .s57d .pbody h4.rh,#overlayRoot .s57d .sgroup:not(.sg35)>h4{margin:16px 2px -2px;padding:0;gap:10px;font-family:inherit;font-size:var(--t-h2);font-weight:800;line-height:1.3;letter-spacing:-.005em;text-transform:none;color:var(--ink)}
+#overlayRoot .s57d .rsec{margin-top:0}
+#overlayRoot .s57d .pbody>div>.sgroup{margin-top:0}
+#overlayRoot .s57d .cgh{margin:0}
+/* introduction d'une page : une seule taille */
+#overlayRoot .s57d :is(.pbody>p:first-child,.cgintro,.lead43,.cgsec>p:not(.cgnote),.sup22>p:not(.small,.values,.mockflag)){font-size:var(--t-body);line-height:1.45;font-weight:500;color:var(--ink-2);margin:0 2px}
+#overlayRoot .s57d :is(.foot,.mockflag,.pvs38f,.cglegal,.dnote56,.nt43,.cgnote){font-size:max(12px,var(--t-sm));line-height:1.45;color:var(--ink-2);margin-inline:2px}
+#overlayRoot .s57d .rlead{margin-top:-6px}
+/* cartes : filet fin et ombre courte */
+#overlayRoot .s57d :is(.scb37,.sc37 .slist>.srow,.cd43,.sr43,.pc43,.sc43,.pc44,.cgcard,.rrow,.ls38f,.pvl38,.q35box,.dm53a,.cal53a,.addbtn,.fsprev,.qr22,.cgex,.medit){border:0;border-radius:var(--r57);box-shadow:var(--sh57)}
+#overlayRoot .s57d .scb37{padding-inline:14px}
+#overlayRoot .s57d .sc37 .scat37,#overlayRoot .s57d .sc37 .slist{gap:10px}
+#overlayRoot .s57d .cgpick,#overlayRoot .s57d .srs43,#overlayRoot .s57d .pcs43,#overlayRoot .s57d .rlist:not(.ls38f){gap:10px}
+/* chaque réglage est une carte séparée, partout */
+#overlayRoot .s57d .pbody .slist:not(.q35box){background:none;border:0;border-radius:0;box-shadow:none;gap:10px;display:flex;flex-direction:column;overflow:visible}
+#overlayRoot .s57d .pbody .slist:not(.q35box)>*{border:0;border-radius:var(--r57);background:var(--surface);box-shadow:var(--sh57);padding:12px 14px;min-height:60px}
+#overlayRoot .s57d .slist>.srow::before,#overlayRoot .s57d .slist>.ropt::before{display:none}
+/* recherche */
+#overlayRoot .s57d .sq35{border-radius:16px;background:var(--tile57);box-shadow:inset 0 0 0 1px var(--off57)}
+#overlayRoot .s57d .sq35:focus-within{background:var(--surface);box-shadow:inset 0 0 0 2px var(--accent)}
+/* icônes : une seule pastille */
+#overlayRoot .s57d :is(.sic:not(.art),.sic37,.shic,.rhi,.woi,.ic38f,.pci44,.nic44,.cgsteps.ls38f li>b){background:var(--ic57);color:var(--icc57);box-shadow:none;border-radius:12px}
+#overlayRoot .s57d :is(.sic,.sic37,.pci44,.nic44){width:40px;height:40px}
+#overlayRoot .s57d .sic.art{border-radius:12px;display:grid;place-items:center}
+#overlayRoot .s57d :is(.sic,.sic37,.pci44,.ic38f,.woi) svg:not(.flag,.sym){color:inherit}
+#overlayRoot .s57d .pci44.ty-off{color:var(--ink-2);background:var(--tile57)}
+#overlayRoot .s57d .ric{border-radius:12px}
+/* interrupteurs */
+#overlayRoot .s57d .swt{width:52px;height:32px;background:var(--off57);box-shadow:none;transition:background-color .2s ease-out;overflow:visible}
+#overlayRoot .s57d .swt::after{content:"";position:absolute;inset:-7px}
+#overlayRoot .s57d .swt i{top:3px;left:auto;right:auto;inset-inline-start:3px;width:26px;height:26px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:inset-inline-start .22s var(--ease57)}
+#overlayRoot .s57d .swt[aria-checked="true"]{background:var(--accent)}
+#overlayRoot .s57d .swt[aria-checked="true"] i{inset-inline-start:23px;background:var(--accent-ink)}
+/* choix : contour d'accent, fond léger, texte à l'encre, pastille cochée — le même langage partout */
+#overlayRoot .s57d .rdot{width:24px;height:24px;box-shadow:inset 0 0 0 1.5px var(--off57);position:relative}
+#overlayRoot .s57d .ropt[aria-checked="true"] .rdot{background:var(--accent);box-shadow:none}
+#overlayRoot .s57d .ropt[aria-checked="true"] .rdot::after{content:"";position:absolute;left:8.5px;top:5px;width:5px;height:10px;border:solid var(--accent-ink);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+#overlayRoot .s57d .ropt[aria-checked="true"] .st b{color:var(--ink);font-weight:800}
+#overlayRoot .s57d :is(.cgamt,.fs23 button,.md43,.wplace,.q35opt){border:0;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:var(--sh57)}
+#overlayRoot .s57d .pbody .slist:not(.q35box)>.ropt[aria-checked="true"],
+#overlayRoot .s57d :is(.cgamt[aria-pressed="true"],.fs23 button[aria-checked="true"],.md43[aria-pressed="true"],.wplace[aria-pressed="true"],.q35opt[aria-checked="true"]){background:var(--sel57);color:var(--ink);box-shadow:var(--ring57)}
+#overlayRoot .s57d :is(.cgamt,.fs23 button,.md43){font-weight:700}
+#overlayRoot .s57d .md43[aria-pressed="true"] svg{color:var(--icc57)}
+#overlayRoot .s57d .pbody :is(.rrow.sel,.pc44.nx44,.cd43.on53c){box-shadow:var(--ring57)}
+#overlayRoot .s57d :is(.damts56,.cgamts,.fs23,.mds43,.wplaces){gap:10px}
+/* Ramadan */
+#overlayRoot .s57d .ram53a{gap:12px}
+#overlayRoot .s57d .ram53a :is(#ram53Cal,.kn53a){display:flex;flex-direction:column;gap:12px}
+#overlayRoot .s57d .kn53a ul{margin:0}
+#overlayRoot .s57d .kn53a li{background:var(--tile57);border-radius:var(--r57-in)}
+#overlayRoot .s57d .cal53a .ch53a{background:var(--tile57)}
+#overlayRoot .s57d .lc53c{background:var(--tile57);border:0;border-radius:var(--r57-in);padding:12px 14px;box-shadow:inset 0 0 0 1px var(--hair57)}
+#overlayRoot .s57d .hero53a{border-radius:var(--r57)}
+/* bascules à deux positions */
+#overlayRoot .s57d :is(.seg,.tdays){background:var(--ic57);box-shadow:none;border-radius:16px;padding:4px;gap:4px}
+#overlayRoot .s57d :is(.seg,.tdays) button{min-height:44px;border-radius:12px;color:var(--ink)}
+#overlayRoot .s57d :is(.seg,.tdays) button[aria-pressed="true"],#overlayRoot .s57d :is(.seg,.tdays) button[aria-checked="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+/* puces */
+#overlayRoot .s57d :is(.chipbtn,.tg){min-height:44px;border:0;box-shadow:inset 0 0 0 1px var(--hair57);padding-inline:14px}
+#overlayRoot .s57d :is(.chipbtn,.tg)[aria-pressed="true"]{box-shadow:none}
+#overlayRoot .s57d .tg[aria-pressed="false"]{background:var(--surface)}
+#overlayRoot .s57d .tg[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#overlayRoot .s57d .tg[aria-pressed="true"] i{color:inherit;opacity:1}
+#overlayRoot .s57d .wapp35[aria-checked="true"]{box-shadow:var(--ring57)}
+#overlayRoot .s57d .tgroups{gap:8px;margin-block:16px 14px}
+#overlayRoot .s57d .days{display:flex;gap:4px}
+#overlayRoot .s57d .day{flex:1 1 0;width:auto;min-width:0;height:44px;border:0;border-radius:12px;padding:0;box-shadow:inset 0 0 0 1px var(--hair57)}
+#overlayRoot .s57d .day[aria-pressed="true"]{box-shadow:none}
+/* pavés : teinte très légère */
+#overlayRoot .s57d :is(.medit,.cgex,.qr22,.fsprev){background:var(--tile57)}
+#overlayRoot .s57d :is(.mdx43,.rdnote:not(.warn2,.off,.ram),.now44){background:var(--tile57);border:0;border-radius:var(--r57-in);box-shadow:inset 0 0 0 1px var(--hair57)}
+#overlayRoot .s57d .now44{border-radius:var(--r57);background:var(--sel57)}
+#overlayRoot .s57d .rdnote{border:0;border-radius:var(--r57-in);padding:12px 14px}
+#overlayRoot .s57d .pvh38f{background:var(--sel57);border-radius:var(--r57)}
+#overlayRoot .s57d .values.big{background:var(--sel57);border-radius:var(--r57);padding:14px 16px;margin:0}
+#overlayRoot .s57d .q34facts>span{background:var(--tile57);border-radius:16px}
+#overlayRoot .s57d .rlist:not(.ls38f)>li{background:var(--surface);border-radius:var(--r57);box-shadow:var(--sh57);padding:14px}
+#overlayRoot .s57d .ghost{border:0;border-radius:16px;box-shadow:var(--sh57);min-height:48px}
+#overlayRoot .s57d .pbody .addbtn.addbtn.addbtn{border:1.5px dashed var(--accent);box-shadow:none;border-radius:var(--r57);min-height:52px}
+#overlayRoot .s57d .thero{border-radius:var(--r57);box-shadow:var(--sh57)}
+#overlayRoot .s57d .tart{border-radius:var(--r57-in)}
+#overlayRoot .s57d .gar39{width:44px;height:44px}
+#overlayRoot .s57d .cgsec{border-top-color:var(--hair57);padding-top:20px;margin-top:8px}
+
+/* ================= v57d : Présentation ================= */
+/* même cadre sur les 3 écrans : points en haut au même endroit, bouton dans la zone du pouce */
+.onb.o38a .obin{margin:0 auto;min-height:100%;justify-content:flex-start;padding:max(env(safe-area-inset-top,0px),clamp(12px,4.2cqh,40px)) 22px max(env(safe-area-inset-bottom,0px),clamp(12px,3.6cqh,34px))}
+.onb .obdots{min-height:8px;flex:none}
+.onb .obdots i{transition:width .2s ease-out}
+.onb .hd57{flex:none;margin:calc(-1 * max(env(safe-area-inset-top,0px),clamp(12px,4.2cqh,40px))) -22px 0;padding:max(env(safe-area-inset-top,0px),clamp(12px,4.2cqh,40px)) 22px 26px;background:var(--accent);color:var(--accent-ink);border-radius:0 0 32px 32px;display:flex;flex-direction:column;gap:12px}
+.onb .hd57 :is(h2,p){color:inherit}
+.onb .hd57 h2{margin-top:clamp(14px,4cqh,40px)}
+.onb .hd57 .obdots i{background:color-mix(in srgb,var(--accent-ink) 50%,var(--accent))}
+.onb .hd57 .obdots i.on{background:var(--accent-ink)}
+.onb.s38a1 .hd57{min-height:31cqh;box-sizing:border-box}
+.onb.s38a1 .hd57 h2{margin-top:auto;padding-top:16px}
+.onb.s38a1 .obin{gap:16px}
+.onb.s38a1 .obin h4.rh{margin:auto 2px 0;padding-top:4px}
+.onb.s38a1 .obcs{gap:12px;margin-bottom:auto}
+.onb.s38a1 .obin>.cta{min-height:56px;font-size:1.15rem;flex:none}
+.onb .obc{position:relative;border:0;border-radius:var(--r57);padding:18px 16px;padding-inline-end:54px;gap:4px;box-shadow:var(--sh57)}
+.onb .obc[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 9%,var(--surface));box-shadow:0 0 0 2px var(--accent)}
+.onb .obc::before{content:"";position:absolute;inset-inline-end:16px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--ink) 52%,var(--surface))}
+.onb .obc[aria-pressed="true"]::before{border:0;background:var(--accent)}
+.onb .obc[aria-pressed="true"]::after{content:"";position:absolute;inset-inline-end:24.5px;top:50%;margin-top:-7px;width:5px;height:10px;box-sizing:content-box;border:solid var(--accent-ink);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+.onb.s38a2 .hd57{--h57:calc(46cqh - (1 - var(--fit38,1)) * 60cqh);height:var(--h57);box-sizing:border-box;flex:none}
+.onb.s38a2 .hd57 .loc38{margin:auto;height:min(270px,calc(var(--h57) - 13cqh))}
+.onb.s38a2 .obin>h2{margin-top:auto}
+.onb.s38a2 .chips38{margin-top:6px;justify-content:flex-start}
+.onb .chip38{background:color-mix(in srgb,var(--accent) 9%,var(--surface));min-height:36px;box-sizing:border-box}
+.onb .hd57 .far38,.onb .hd57 .far38 .sl38{stroke:var(--accent-ink);opacity:1}
+.onb .hd57 .far38 circle{fill:var(--accent)}
+.onb .hd57 .ph38{stroke:color-mix(in srgb,var(--accent) 35%,#000)}
+@media (prefers-reduced-motion:reduce){#overlayRoot .s57d .swt,#overlayRoot .s57d .swt i,.onb .obdots i{transition:none}}
+:root[data-theme="dark"] #overlayRoot .s57d{--off57:color-mix(in srgb,var(--ink) 43%,var(--surface))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #overlayRoot .s57d{--off57:color-mix(in srgb,var(--ink) 43%,var(--surface))}}
+#overlayRoot .s57d .q35m{min-height:44px}
+#overlayRoot .s57d :is(.wdot35,.wapp35){min-height:44px}
+#overlayRoot .s57d .wdot35{width:44px;height:44px}
+#overlayRoot .s57d .bd44{font-size:12px}
+#overlayRoot .s57d .bd44 *{font-size:inherit}
+#overlayRoot .s57d .gdots button{position:relative}
+#overlayRoot .s57d .gdots button::after{content:"";position:absolute;inset:-18px -3px}
+@container (max-height:700px){.onb.s38a1 .hd57{min-height:26cqh;padding-bottom:20px}.onb.s38a1 .obin{gap:12px}.onb .obc{padding-block:14px}.onb.s38a1 .obcs{gap:10px}}
+/* sons, adhan d'une prière, montant libre */
+#overlayRoot .s57d .pbody .sc43.on43{box-shadow:var(--ring57);background:var(--sel57)}
+#overlayRoot .s57d .sc43:not(.on43) .ck43{box-shadow:inset 0 0 0 1.5px var(--off57);border-color:transparent}
+#overlayRoot .s57d .phs44{background:var(--tile57);border-radius:var(--r57);box-shadow:inset 0 0 0 1px var(--hair57)}
+#overlayRoot .s57d .dstep56 .iconbtn{border:0;box-shadow:var(--sh57)}
+
 </style>
 
 <div class="stage">
@@ -11146,6 +11841,254 @@ EXTRA_PAGES.support.mount = function(b){
 const NT56 = [["Halal certifié", "Certified halal", "حلال معتمد", "Sertifikalı helal", "Halal certificado", "Halal-zertifiziert", "Halal bersertifikat", "سند یافتہ حلال", "Halal certificato", "Halal certificado", "Halal gecertificeerd", "Халяль, сертифицировано", "حلال دارای گواهی", "Halal certificirano", "Hallall i certifikuar", "Halal disahkan", "হালাল সনদপ্রাপ্ত", "Halali iliyothibitishwa"], ["Halal annoncé, non certifié", "Declared halal, not certified", "حلال حسب المطعم، غير معتمد", "Helal olduğu belirtilmiş, sertifikasız", "Halal declarado, sin certificar", "Als halal angegeben, nicht zertifiziert", "Diklaim halal, belum bersertifikat", "حلال بتایا گیا، سند یافتہ نہیں", "Halal dichiarato, non certificato", "Halal anunciado, não certificado", "Halal volgens opgave, niet gecertificeerd", "Заявлено как халяль, без сертификата", "حلال اعلام‌شده، بدون گواهی", "Halal prema navodu, bez certifikata", "Hallall i deklaruar, i pacertifikuar", "Didakwa halal, tanpa sijil", "হালাল বলে ঘোষিত, সনদ নেই", "Halali kwa tamko, bila cheti"], ["Non halal", "Not halal", "غير حلال", "Helal değil", "No halal", "Nicht halal", "Tidak halal", "غیر حلال", "Non halal", "Não halal", "Niet halal", "Не халяль", "غیرحلال", "Nije halal", "Jo hallall", "Tidak halal", "হালাল নয়", "Si halali"], ["Halal non vérifié", "Halal not verified", "الحلال غير مؤكَّد", "Helal durumu doğrulanmadı", "Halal sin verificar", "Halal nicht überprüft", "Halal belum diverifikasi", "حلال ہونے کی تصدیق نہیں ہوئی", "Halal non verificato", "Halal não verificado", "Halal niet geverifieerd", "Халяльность не проверена", "حلال بودن بررسی نشده", "Halal nije provjeren", "Hallall i paverifikuar", "Status halal belum disahkan", "হালাল যাচাই করা হয়নি", "Halali haijathibitishwa"], ["Restaurant halal sur cette aire", "Halal restaurant at this service area", "مطعم حلال في هذه الاستراحة", "Bu dinlenme tesisinde helal restoran", "Restaurante halal en esta área", "Halal-Restaurant an dieser Raststätte", "Restoran halal di rest area ini", "اس ریسٹ ایریا پر حلال ریستوران", "Ristorante halal in quest'area di servizio", "Restaurante halal nesta área de serviço", "Halal restaurant op deze verzorgingsplaats", "Халяльный ресторан на этой площадке отдыха", "رستوران حلال در این استراحتگاه", "Halal restoran na ovom odmorištu", "Restorant hallall në këtë zonë pushimi", "Restoran halal di kawasan rehat ini", "এই বিশ্রাম এলাকায় হালাল রেস্তোরাঁ", "Mgahawa wa halali katika kituo hiki cha mapumziko"], ["Aucun restaurant halal connu sur cette aire", "No known halal restaurant at this service area", "لا يوجد مطعم حلال معروف في هذه الاستراحة", "Bu dinlenme tesisinde bilinen helal restoran yok", "Ningún restaurante halal conocido en esta área", "Kein bekanntes Halal-Restaurant an dieser Raststätte", "Tidak ada restoran halal yang diketahui di rest area ini", "اس ریسٹ ایریا پر کوئی معلوم حلال ریستوران نہیں", "Nessun ristorante halal noto in quest'area di servizio", "Nenhum restaurante halal conhecido nesta área de serviço", "Geen bekend halal restaurant op deze verzorgingsplaats", "На этой площадке отдыха нет известных халяльных ресторанов", "رستوران حلال شناخته‌شده‌ای در این استراحتگاه نیست", "Nema poznatog halal restorana na ovom odmorištu", "Asnjë restorant hallall i njohur në këtë zonë pushimi", "Tiada restoran halal yang diketahui di kawasan rehat ini", "এই বিশ্রাম এলাকায় কোনো পরিচিত হালাল রেস্তোরাঁ নেই", "Hakuna mgahawa wa halali unaojulikana katika kituo hiki cha mapumziko"], ["Relevé par enseigne le", "Checked brand by brand on", "تم التحقق من كل علامة بتاريخ", "Marka marka kontrol tarihi:", "Comprobado marca por marca el", "Marke für Marke geprüft am", "Diperiksa per merek pada", "برانڈ وار جانچ کی تاریخ:", "Verificato insegna per insegna il", "Verificado marca a marca em", "Per keten nagegaan op", "Проверено по каждой сети:", "بررسی برند به برند در تاریخ", "Provjereno po brendovima dana", "Kontrolluar sipas markës më", "Disemak mengikut jenama pada", "ব্র্যান্ড ধরে যাচাইয়ের তারিখ:", "Imekaguliwa kwa kila chapa tarehe"], ["Demandez toujours sur place.", "Always ask on site.", "اسألوا دائمًا في المكان.", "Her zaman yerinde sorun.", "Pregunte siempre en el lugar.", "Fragen Sie immer vor Ort nach.", "Selalu tanyakan di tempat.", "ہمیشہ موقع پر پوچھ لیں۔", "Chiedete sempre sul posto.", "Pergunte sempre no local.", "Vraag het altijd ter plaatse na.", "Всегда уточняйте на месте.", "همیشه در محل بپرسید.", "Uvijek pitajte na licu mjesta.", "Pyesni gjithmonë në vend.", "Sentiasa tanya di tempat itu.", "সবসময় সেখানে গিয়ে জিজ্ঞেস করুন।", "Uliza kila mara papo hapo."], ["Faire un don", "Make a donation", "تبرّع", "Bağış yap", "Hacer una donación", "Spenden", "Berdonasi", "عطیہ دیں", "Fare una donazione", "Fazer uma doação", "Doneren", "Сделать пожертвование", "کمک مالی", "Donirajte", "Dhuroni", "Menderma", "দান করুন", "Changia"], ["Aucune fonction n'est bloquée. Vous donnez si vous voulez, le montant que vous voulez.", "No feature is locked. You give if you want, the amount you want.", "لا توجد أي ميزة مقفلة. تتبرعون إن شئتم، بالمبلغ الذي تريدون.", "Hiçbir özellik kilitli değil. İsterseniz, istediğiniz tutarda bağış yaparsınız.", "Ninguna función está bloqueada. Usted dona si quiere, la cantidad que quiera.", "Keine Funktion ist gesperrt. Sie spenden, wenn Sie möchten, und so viel Sie möchten.", "Tidak ada fitur yang dikunci. Anda berdonasi jika mau, sebesar yang Anda mau.", "کوئی فیچر بند نہیں۔ آپ چاہیں تو دیں، جتنی رقم چاہیں۔", "Nessuna funzione è bloccata. Donate se volete, l'importo che volete.", "Nenhuma função está bloqueada. Doa se quiser, o valor que quiser.", "Geen enkele functie is geblokkeerd. U geeft als u wilt, het bedrag dat u wilt.", "Ни одна функция не заблокирована. Вы жертвуете, если хотите, и сколько хотите.", "هیچ قابلیتی قفل نیست. اگر بخواهید کمک می‌کنید، هر مبلغی که بخواهید.", "Nijedna funkcija nije zaključana. Dajete ako želite, iznos koji želite.", "Asnjë funksion nuk është i bllokuar. Dhuroni nëse dëshironi, shumën që dëshironi.", "Tiada fungsi yang disekat. Anda menderma jika mahu, dengan jumlah yang anda mahu.", "কোনো ফিচার আটকে রাখা হয়নি। আপনি চাইলে দান করবেন, যত ইচ্ছা তত।", "Hakuna huduma iliyofungwa. Unachangia ukipenda, kiasi unachotaka."], ["Votre don mensuel", "Your monthly donation", "تبرعكم الشهري", "Aylık bağışınız", "Su donación mensual", "Ihre monatliche Spende", "Donasi bulanan Anda", "آپ کا ماہانہ عطیہ", "La vostra donazione mensile", "A sua doação mensal", "Uw maandelijkse donatie", "Ваше ежемесячное пожертвование", "کمک ماهانهٔ شما", "Vaša mjesečna donacija", "Dhurimi juaj mujor", "Derma bulanan anda", "আপনার মাসিক দান", "Mchango wako wa kila mwezi"], ["par mois", "per month", "شهريًا", "her ay", "al mes", "pro Monat", "per bulan", "ماہانہ", "al mese", "por mês", "per maand", "в месяц", "در ماه", "mjesečno", "në muaj", "sebulan", "প্রতি মাসে", "kwa mwezi"], ["Modifier le montant", "Change amount", "تعديل المبلغ", "Tutarı değiştir", "Cambiar el importe", "Betrag ändern", "Ubah jumlah", "رقم تبدیل کریں", "Modificare l'importo", "Alterar o valor", "Bedrag wijzigen", "Изменить сумму", "تغییر مبلغ", "Promijeni iznos", "Ndrysho shumën", "Ubah jumlah", "পরিমাণ পরিবর্তন করুন", "Badilisha kiasi"], ["Arrêter le don", "Stop donation", "إيقاف التبرع", "Bağışı durdur", "Detener la donación", "Spende beenden", "Hentikan donasi", "عطیہ بند کریں", "Interrompere la donazione", "Parar a doação", "Donatie stopzetten", "Прекратить пожертвование", "توقف کمک", "Zaustavi donaciju", "Ndalo dhurimin", "Hentikan derma", "দান বন্ধ করুন", "Sitisha mchango"], ["Fréquence du don", "Donation frequency", "وتيرة التبرع", "Bağış sıklığı", "Frecuencia de la donación", "Spendenrhythmus", "Frekuensi donasi", "عطیے کا وقفہ", "Frequenza della donazione", "Frequência da doação", "Frequentie van de donatie", "Периодичность пожертвования", "تناوب کمک", "Učestalost donacije", "Shpeshtësia e dhurimit", "Kekerapan derma", "কত ঘন ঘন দান", "Marudio ya mchango"], ["Une seule fois", "One-off", "مرة واحدة", "Tek seferlik", "Una sola vez", "Einmalig", "Sekali saja", "صرف ایک بار", "Una sola volta", "Uma única vez", "Eenmalig", "Один раз", "فقط یک بار", "Jednokratno", "Vetëm një herë", "Sekali sahaja", "একবারই", "Mara moja tu"], ["Un petit don régulier aide le plus : il permet de prévoir les frais.", "A small regular donation helps the most: it makes it possible to plan for costs.", "تبرع صغير منتظم هو الأكثر نفعًا: فهو يساعد على توقّع التكاليف.", "Küçük ve düzenli bir bağış en çok yardımcı olandır: masrafları öngörmeyi sağlar.", "Una pequeña donación regular es lo que más ayuda: permite prever los gastos.", "Eine kleine regelmäßige Spende hilft am meisten: So lassen sich die Kosten planen.", "Donasi kecil yang rutin paling membantu: biaya jadi bisa direncanakan.", "چھوٹا سا باقاعدہ عطیہ سب سے زیادہ مدد کرتا ہے: اس سے اخراجات کی منصوبہ بندی ہو پاتی ہے۔", "Una piccola donazione regolare è l'aiuto più grande: permette di prevedere le spese.", "Uma pequena doação regular é o que mais ajuda: permite prever as despesas.", "Een kleine, regelmatige donatie helpt het meest: zo kunnen de kosten worden ingepland.", "Небольшое регулярное пожертвование помогает больше всего: оно позволяет планировать расходы.", "یک کمک کوچک و منظم بیشترین اثر را دارد: با آن می‌توان هزینه‌ها را پیش‌بینی کرد.", "Mala redovna donacija pomaže najviše: omogućava planiranje troškova.", "Një dhurim i vogël i rregullt ndihmon më shumë: lejon planifikimin e shpenzimeve.", "Derma kecil yang tetap paling membantu: ia memudahkan perancangan kos.", "ছোট নিয়মিত দানই সবচেয়ে বেশি সাহায্য করে: এতে খরচের পরিকল্পনা করা যায়।", "Mchango mdogo wa kila mara husaidia zaidi: unawezesha kupanga gharama."], ["Un coup de pouce, sans engagement.", "A helping hand, no commitment.", "دعم بسيط، دون أي التزام.", "Küçük bir destek, taahhüt yok.", "Una ayuda, sin compromiso.", "Eine kleine Unterstützung, ohne Verpflichtung.", "Sedikit bantuan, tanpa komitmen.", "ایک چھوٹی سی مدد، بغیر کسی پابندی کے۔", "Un piccolo aiuto, senza impegno.", "Uma ajudinha, sem compromisso.", "Een steuntje in de rug, zonder verplichting.", "Небольшая поддержка, без обязательств.", "یک کمک کوچک، بدون تعهد.", "Mala pomoć, bez obaveze.", "Një ndihmë e vogël, pa detyrim.", "Sedikit bantuan, tanpa komitmen.", "সামান্য সহায়তা, কোনো বাধ্যবাধকতা ছাড়াই।", "Msaada mdogo, bila masharti."], ["Moins", "Less", "أقل", "Azalt", "Menos", "Weniger", "Kurangi", "کم", "Meno", "Menos", "Minder", "Меньше", "کمتر", "Manje", "Më pak", "Kurang", "কম", "Punguza"], ["Plus", "More", "أكثر", "Artır", "Más", "Mehr", "Tambah", "زیادہ", "Più", "Mais", "Meer", "Больше", "بیشتر", "Više", "Më shumë", "Tambah", "বেশি", "Ongeza"], ["Montant en euros", "Amount in euros", "المبلغ باليورو", "Euro cinsinden tutar", "Importe en euros", "Betrag in Euro", "Jumlah dalam euro", "رقم یورو میں", "Importo in euro", "Valor em euros", "Bedrag in euro", "Сумма в евро", "مبلغ به یورو", "Iznos u eurima", "Shuma në euro", "Jumlah dalam euro", "ইউরোতে পরিমাণ", "Kiasi kwa euro"], ["Donner", "Give", "تبرّع بـ", "Bağışla:", "Donar", "Spenden:", "Donasi", "عطیہ دیں", "Donare", "Doar", "Doneer", "Пожертвовать", "اهدای", "Doniraj", "Dhuro", "Derma", "দান করুন", "Changia"], ["une seule fois", "one-off", "مرة واحدة", "tek seferlik", "una sola vez", "einmalig", "sekali saja", "ایک بار", "una sola volta", "uma única vez", "eenmalig", "один раз", "فقط یک بار", "jednokratno", "vetëm një herë", "sekali sahaja", "একবারই", "mara moja tu"], ["Sans engagement. Vous changez le montant ou vous arrêtez quand vous voulez, ici même.", "No commitment. You can change the amount or stop whenever you want, right here.", "دون التزام. يمكنكم تغيير المبلغ أو الإيقاف متى شئتم، من هنا.", "Taahhüt yok. Tutarı istediğiniz zaman buradan değiştirebilir veya bağışı durdurabilirsiniz.", "Sin compromiso. Puede cambiar el importe o detenerla cuando quiera, aquí mismo.", "Ohne Verpflichtung. Sie können den Betrag jederzeit hier ändern oder die Spende beenden.", "Tanpa komitmen. Anda dapat mengubah jumlah atau berhenti kapan saja, di sini.", "کوئی پابندی نہیں۔ آپ جب چاہیں یہیں سے رقم بدل سکتے ہیں یا عطیہ بند کر سکتے ہیں۔", "Senza impegno. Potete cambiare l'importo o interrompere quando volete, direttamente qui.", "Sem compromisso. Pode alterar o valor ou parar quando quiser, aqui mesmo.", "Zonder verplichting. U wijzigt het bedrag of stopt wanneer u wilt, gewoon hier.", "Без обязательств. Вы можете изменить сумму или прекратить в любой момент прямо здесь.", "بدون تعهد. هر وقت بخواهید همین‌جا مبلغ را تغییر می‌دهید یا متوقف می‌کنید.", "Bez obaveze. Iznos mijenjate ili donaciju zaustavljate kad god želite, upravo ovdje.", "Pa detyrim. Ndryshoni shumën ose ndaloni kur të dëshironi, pikërisht këtu.", "Tanpa komitmen. Anda boleh ubah jumlah atau berhenti bila-bila masa, di sini juga.", "কোনো বাধ্যবাধকতা নেই। আপনি যখন খুশি এখান থেকেই পরিমাণ বদলাতে বা বন্ধ করতে পারেন।", "Bila masharti. Unabadilisha kiasi au unasitisha wakati wowote, hapa hapa."], ["Paiement unique. Rien ne sera prélevé ensuite.", "One-time payment. Nothing will be charged afterwards.", "دفعة واحدة. لن يُخصم أي مبلغ بعد ذلك.", "Tek seferlik ödeme. Sonrasında hiçbir tutar çekilmez.", "Pago único. No se cobrará nada después.", "Einmalige Zahlung. Danach wird nichts mehr abgebucht.", "Pembayaran satu kali. Tidak ada penarikan setelahnya.", "ایک بار کی ادائیگی۔ اس کے بعد کچھ نہیں کاٹا جائے گا۔", "Pagamento unico. Dopo non verrà addebitato nulla.", "Pagamento único. Nada será cobrado depois.", "Eenmalige betaling. Daarna wordt er niets meer afgeschreven.", "Разовый платёж. После этого ничего списываться не будет.", "پرداخت یک‌باره. پس از آن چیزی کسر نمی‌شود.", "Jednokratno plaćanje. Nakon toga ništa neće biti naplaćeno.", "Pagesë e vetme. Më pas nuk do të mbahet asgjë.", "Bayaran sekali sahaja. Tiada caj selepas itu.", "এককালীন পেমেন্ট। এরপর আর কিছু কাটা হবে না।", "Malipo ya mara moja. Hakuna kitakachokatwa baadaye."], ["Les comptes seront publiés chaque année. Un don ne donne accès à aucune donnée sur vous, et ne débloque rien : tout reste ouvert à tous.", "The accounts will be published every year. A donation gives no access to any data about you and unlocks nothing: everything stays open to everyone.", "ستُنشر الحسابات كل سنة. التبرع لا يتيح الوصول إلى أي بيانات عنكم، ولا يفتح أي ميزة: كل شيء يبقى متاحًا للجميع.", "Hesaplar her yıl yayımlanacak. Bağış, hakkınızdaki hiçbir veriye erişim sağlamaz ve hiçbir şeyin kilidini açmaz: her şey herkese açık kalır.", "Las cuentas se publicarán cada año. Una donación no da acceso a ningún dato sobre usted ni desbloquea nada: todo sigue abierto a todos.", "Die Finanzen werden jedes Jahr veröffentlicht. Eine Spende gibt keinen Zugriff auf Daten über Sie und schaltet nichts frei: Alles bleibt für alle offen.", "Laporan keuangan akan dipublikasikan setiap tahun. Donasi tidak memberi akses ke data apa pun tentang Anda dan tidak membuka fitur apa pun: semuanya tetap terbuka untuk semua.", "حسابات ہر سال شائع کیے جائیں گے۔ عطیہ دینے سے آپ کے کسی ڈیٹا تک رسائی نہیں ملتی، اور نہ ہی کوئی چیز کھلتی ہے: سب کچھ سب کے لیے کھلا رہتا ہے۔", "I conti saranno pubblicati ogni anno. Una donazione non dà accesso ad alcun dato su di voi e non sblocca nulla: tutto resta aperto a tutti.", "As contas serão publicadas todos os anos. Uma doação não dá acesso a nenhum dado sobre si e não desbloqueia nada: tudo continua aberto a todos.", "De rekeningen worden elk jaar gepubliceerd. Een donatie geeft geen toegang tot gegevens over u en ontgrendelt niets: alles blijft open voor iedereen.", "Отчётность будет публиковаться каждый год. Пожертвование не даёт доступа ни к каким данным о вас и ничего не открывает: всё остаётся доступным для всех.", "حساب‌ها هر سال منتشر می‌شود. کمک مالی به هیچ داده‌ای دربارهٔ شما دسترسی نمی‌دهد و چیزی را هم باز نمی‌کند: همه‌چیز برای همه باز می‌ماند.", "Računi će se objavljivati svake godine. Donacija ne daje pristup nikakvim podacima o vama i ništa ne otključava: sve ostaje otvoreno za sve.", "Llogaritë do të publikohen çdo vit. Dhurimi nuk jep qasje në asnjë të dhënë për ju dhe nuk zhbllokon asgjë: gjithçka mbetet e hapur për të gjithë.", "Akaun akan diterbitkan setiap tahun. Derma tidak memberi akses kepada sebarang data tentang anda dan tidak membuka apa-apa: semuanya kekal terbuka untuk semua.", "হিসাব প্রতি বছর প্রকাশ করা হবে। দান আপনার সম্পর্কে কোনো তথ্যে প্রবেশাধিকার দেয় না, কিছু আনলকও করে না: সবকিছু সবার জন্য খোলা থাকে।", "Hesabu zitachapishwa kila mwaka. Mchango hautoi ufikiaji wa data yoyote kukuhusu, wala haufungui chochote: kila kitu kinabaki wazi kwa wote."], ["Merci ! Maquette : aucun paiement n'est demandé.", "Thank you! Mockup: no payment is requested.", "شكرًا! نموذج تجريبي: لا يُطلب أي دفع.", "Teşekkürler! Bu bir taslaktır: hiçbir ödeme istenmez.", "¡Gracias! Maqueta: no se solicita ningún pago.", "Danke! Prototyp: Es wird keine Zahlung verlangt.", "Terima kasih! Maket: tidak ada pembayaran yang diminta.", "شکریہ! یہ نمونہ ہے: کوئی ادائیگی نہیں مانگی جاتی۔", "Grazie! Prototipo: non viene richiesto alcun pagamento.", "Obrigado! Protótipo: nenhum pagamento é pedido.", "Bedankt! Prototype: er wordt geen betaling gevraagd.", "Спасибо! Это макет: оплата не запрашивается.", "سپاس! نسخهٔ نمایشی: هیچ پرداختی درخواست نمی‌شود.", "Hvala! Prototip: ne traži se nikakvo plaćanje.", "Faleminderit! Maketë: nuk kërkohet asnjë pagesë.", "Terima kasih! Prototaip: tiada bayaran diminta.", "ধন্যবাদ! নমুনা সংস্করণ: কোনো পেমেন্ট চাওয়া হচ্ছে না।", "Asante! Kielelezo: hakuna malipo yanayoombwa."], ["Don mensuel arrêté.", "Monthly donation stopped.", "تم إيقاف التبرع الشهري.", "Aylık bağış durduruldu.", "Donación mensual detenida.", "Monatliche Spende beendet.", "Donasi bulanan dihentikan.", "ماہانہ عطیہ بند کر دیا گیا۔", "Donazione mensile interrotta.", "Doação mensal interrompida.", "Maandelijkse donatie stopgezet.", "Ежемесячное пожертвование прекращено.", "کمک ماهانه متوقف شد.", "Mjesečna donacija zaustavljena.", "Dhurimi mujor u ndal.", "Derma bulanan dihentikan.", "মাসিক দান বন্ধ করা হয়েছে।", "Mchango wa kila mwezi umesitishwa."], ["Faire un don à Majidgo", "Donate to Majidgo", "تبرّع لـ Majidgo", "Majidgo'ya bağış yap", "Hacer una donación a Majidgo", "An Majidgo spenden", "Berdonasi untuk Majidgo", "Majidgo کو عطیہ دیں", "Fare una donazione a Majidgo", "Fazer uma doação para Majidgo", "Doneren aan Majidgo", "Сделать пожертвование Majidgo", "کمک مالی به Majidgo", "Donirajte za Majidgo", "Dhuroni për Majidgo", "Menderma kepada Majidgo", "Majidgo-কে দান করুন", "Changia Majidgo"], ["Chaque mois ou une seule fois, au montant de votre choix", "Every month or one-off, for the amount of your choice", "كل شهر أو مرة واحدة، بالمبلغ الذي تختارونه", "Her ay veya tek seferlik, dilediğiniz tutarda", "Cada mes o una sola vez, por el importe que elija", "Monatlich oder einmalig, mit einem Betrag Ihrer Wahl", "Setiap bulan atau sekali saja, dengan jumlah pilihan Anda", "ہر ماہ یا صرف ایک بار، اپنی پسند کی رقم", "Ogni mese o una sola volta, per l'importo che preferite", "Todos os meses ou uma única vez, no valor que escolher", "Elke maand of eenmalig, voor een bedrag naar keuze", "Каждый месяц или один раз, на любую сумму по вашему выбору", "هر ماه یا فقط یک بار، با مبلغ دلخواه شما", "Svakog mjeseca ili jednokratno, u iznosu po vašem izboru", "Çdo muaj ose vetëm një herë, në shumën që zgjidhni", "Setiap bulan atau sekali sahaja, dengan jumlah pilihan anda", "প্রতি মাসে বা একবারই, আপনার পছন্দের পরিমাণে", "Kila mwezi au mara moja tu, kwa kiasi unachochagua"], ["Carte avec jambon, lardons et saucisson ; aucune mention halal trouvée.", "Menu includes ham, bacon bits and dry sausage; no halal mention found.", "القائمة تتضمن لحم الخنزير (جامبون) وقطع لحم الخنزير المقدد والسجق المجفف؛ لم يُعثر على أي إشارة إلى الحلال.", "Menüde jambon, domuz pastırması parçaları ve kuru sosis var; helal ibaresi bulunamadı.", "Carta con jamón, taquitos de beicon y salchichón; no se ha encontrado ninguna mención halal.", "Speisekarte mit Schinken, Speckwürfeln und Salami; kein Halal-Hinweis gefunden.", "Menu berisi ham, potongan bacon, dan sosis kering; tidak ditemukan keterangan halal.", "مینو میں ہیم، بیکن کے ٹکڑے اور خشک ساسیج شامل؛ حلال کا کوئی ذکر نہیں ملا۔", "Menu con prosciutto, pancetta a cubetti e salame; nessuna indicazione halal trovata.", "Menu com presunto, cubos de bacon e salpicão; nenhuma menção halal encontrada.", "Kaart met ham, spekjes en droge worst; geen halalvermelding gevonden.", "В меню ветчина, бекон кубиками и колбаса; упоминаний о халяле не найдено.", "منو شامل ژامبون، تکه‌های بیکن و سوسیس خشک است؛ هیچ اشاره‌ای به حلال یافت نشد.", "Jelovnik sa šunkom, kockicama slanine i suhom kobasicom; halal oznaka nije pronađena.", "Menu me proshutë, kubikë pançete dhe sallam; nuk u gjet asnjë shënim hallall.", "Menu mengandungi ham, kiub bakon dan sosej kering; tiada sebutan halal ditemui.", "মেনুতে হ্যাম, বেকনের টুকরো ও শুকনো সসেজ আছে; হালালের কোনো উল্লেখ পাওয়া যায়নি।", "Menyu ina hemu, vipande vya bekoni na soseji kavu; hakuna alama ya halali iliyopatikana."], ["Sans viande : Tomates-Mozzarella, Falafel, Dieppois (thon).", "Meat-free: Tomates-Mozzarella, Falafel, Dieppois (tuna).", "بدون لحم: Tomates-Mozzarella، فلافل، Dieppois (تونة).", "Etsiz: Tomates-Mozzarella, Falafel, Dieppois (ton balığı).", "Sin carne: Tomates-Mozzarella, Falafel, Dieppois (atún).", "Ohne Fleisch: Tomates-Mozzarella, Falafel, Dieppois (Thunfisch).", "Tanpa daging: Tomates-Mozzarella, Falafel, Dieppois (tuna).", "گوشت کے بغیر: Tomates-Mozzarella، فلافل، Dieppois (ٹونا)۔", "Senza carne: Tomates-Mozzarella, Falafel, Dieppois (tonno).", "Sem carne: Tomates-Mozzarella, Falafel, Dieppois (atum).", "Zonder vlees: Tomates-Mozzarella, Falafel, Dieppois (tonijn).", "Без мяса: Tomates-Mozzarella, фалафель, Dieppois (тунец).", "بدون گوشت: Tomates-Mozzarella، فلافل، Dieppois (تن ماهی).", "Bez mesa: Tomates-Mozzarella, falafel, Dieppois (tuna).", "Pa mish: Tomates-Mozzarella, falafel, Dieppois (ton).", "Tanpa daging: Tomates-Mozzarella, falafel, Dieppois (tuna).", "মাংস ছাড়া: Tomates-Mozzarella, ফালাফেল, Dieppois (টুনা)।", "Bila nyama: Tomates-Mozzarella, falafel, Dieppois (jodari)."], ["Aucune information halal trouvée pour cette boutique ; vérifiez les emballages.", "No halal information found for this shop; check the packaging.", "لم يُعثر على أي معلومات عن الحلال لهذا المتجر؛ تحققوا من العبوات.", "Bu mağaza için helal bilgisi bulunamadı; ambalajları kontrol edin.", "No se ha encontrado información halal para esta tienda; compruebe los envases.", "Keine Halal-Informationen zu diesem Shop gefunden; prüfen Sie die Verpackungen.", "Tidak ditemukan informasi halal untuk toko ini; periksa kemasannya.", "اس دکان کے بارے میں حلال کی کوئی معلومات نہیں ملیں؛ پیکنگ دیکھ لیں۔", "Nessuna informazione halal trovata per questo negozio; controllate le confezioni.", "Nenhuma informação halal encontrada para esta loja; verifique as embalagens.", "Geen halalinformatie gevonden voor deze winkel; controleer de verpakkingen.", "Информации о халяле для этого магазина не найдено; проверяйте упаковку.", "هیچ اطلاعاتی دربارهٔ حلال بودن این فروشگاه یافت نشد؛ بسته‌بندی‌ها را بررسی کنید.", "Nisu pronađene informacije o halalu za ovu prodavnicu; provjerite ambalažu.", "Nuk u gjet asnjë informacion hallall për këtë dyqan; kontrolloni ambalazhet.", "Tiada maklumat halal ditemui untuk kedai ini; semak pembungkusan.", "এই দোকানের জন্য হালাল সম্পর্কিত কোনো তথ্য পাওয়া যায়নি; মোড়ক দেখে নিন।", "Hakuna taarifa ya halali iliyopatikana kwa duka hili; kagua vifungashio."], ["Carte avec jambon, bacon et coppa ; aucune mention halal trouvée.", "Menu includes ham, bacon and coppa; no halal mention found.", "القائمة تتضمن لحم الخنزير (جامبون) ولحم الخنزير المقدد والكوبا؛ لم يُعثر على أي إشارة إلى الحلال.", "Menüde jambon, domuz pastırması ve coppa var; helal ibaresi bulunamadı.", "Carta con jamón, beicon y coppa; no se ha encontrado ninguna mención halal.", "Speisekarte mit Schinken, Bacon und Coppa; kein Halal-Hinweis gefunden.", "Menu berisi ham, bacon, dan coppa; tidak ditemukan keterangan halal.", "مینو میں ہیم، بیکن اور کوپا شامل؛ حلال کا کوئی ذکر نہیں ملا۔", "Menu con prosciutto, bacon e coppa; nessuna indicazione halal trovata.", "Menu com presunto, bacon e copa; nenhuma menção halal encontrada.", "Kaart met ham, bacon en coppa; geen halalvermelding gevonden.", "В меню ветчина, бекон и коппа; упоминаний о халяле не найдено.", "منو شامل ژامبون، بیکن و کوپا است؛ هیچ اشاره‌ای به حلال یافت نشد.", "Jelovnik sa šunkom, slaninom i coppom; halal oznaka nije pronađena.", "Menu me proshutë, bacon dhe coppa; nuk u gjet asnjë shënim hallall.", "Menu mengandungi ham, bakon dan coppa; tiada sebutan halal ditemui.", "মেনুতে হ্যাম, বেকন ও কোপ্পা আছে; হালালের কোনো উল্লেখ পাওয়া যায়নি।", "Menyu ina hemu, bekoni na coppa; hakuna alama ya halali iliyopatikana."], ["Sans viande : sandwich Crétois (végétarien), thon, saumon.", "Meat-free: Crétois sandwich (vegetarian), tuna, salmon.", "بدون لحم: ساندويتش Crétois (نباتي)، تونة، سلمون.", "Etsiz: Crétois sandviç (vejetaryen), ton balığı, somon.", "Sin carne: sándwich Crétois (vegetariano), atún, salmón.", "Ohne Fleisch: Sandwich Crétois (vegetarisch), Thunfisch, Lachs.", "Tanpa daging: sandwich Crétois (vegetarian), tuna, salmon.", "گوشت کے بغیر: Crétois سینڈوچ (ویجیٹیرین)، ٹونا، سالمن۔", "Senza carne: panino Crétois (vegetariano), tonno, salmone.", "Sem carne: sanduíche Crétois (vegetariano), atum, salmão.", "Zonder vlees: sandwich Crétois (vegetarisch), tonijn, zalm.", "Без мяса: сэндвич Crétois (вегетарианский), тунец, лосось.", "بدون گوشت: ساندویچ Crétois (گیاهی)، تن ماهی، سالمون.", "Bez mesa: sendvič Crétois (vegetarijanski), tuna, losos.", "Pa mish: sanduiç Crétois (vegjetarian), ton, salmon.", "Tanpa daging: sandwic Crétois (vegetarian), tuna, salmon.", "মাংস ছাড়া: Crétois স্যান্ডউইচ (নিরামিষ), টুনা, স্যামন।", "Bila nyama: sandwichi ya Crétois (ya mboga), jodari, samoni."], ["Carte avec travers de porc et bacon ; aucune mention halal trouvée.", "Menu includes pork ribs and bacon; no halal mention found.", "القائمة تتضمن أضلاع الخنزير ولحم الخنزير المقدد؛ لم يُعثر على أي إشارة إلى الحلال.", "Menüde domuz kaburgası ve domuz pastırması var; helal ibaresi bulunamadı.", "Carta con costillas de cerdo y beicon; no se ha encontrado ninguna mención halal.", "Speisekarte mit Schweinerippchen und Bacon; kein Halal-Hinweis gefunden.", "Menu berisi iga babi dan bacon; tidak ditemukan keterangan halal.", "مینو میں سور کی پسلیاں اور بیکن شامل؛ حلال کا کوئی ذکر نہیں ملا۔", "Menu con costine di maiale e bacon; nessuna indicazione halal trovata.", "Menu com entrecosto de porco e bacon; nenhuma menção halal encontrada.", "Kaart met varkensribbetjes en bacon; geen halalvermelding gevonden.", "В меню свиные рёбрышки и бекон; упоминаний о халяле не найдено.", "منو شامل دندهٔ خوک و بیکن است؛ هیچ اشاره‌ای به حلال یافت نشد.", "Jelovnik sa svinjskim rebrima i slaninom; halal oznaka nije pronađena.", "Menu me brinjë derri dhe bacon; nuk u gjet asnjë shënim hallall.", "Menu mengandungi rusuk babi dan bakon; tiada sebutan halal ditemui.", "মেনুতে শূকরের পাঁজর ও বেকন আছে; হালালের কোনো উল্লেখ পাওয়া যায়নি।", "Menyu ina mbavu za nguruwe na bekoni; hakuna alama ya halali iliyopatikana."], ["Sans viande : Fish & Chips, burgers en version steak végétal.", "Meat-free: Fish & Chips, burgers with a plant-based patty.", "بدون لحم: Fish & Chips، برغر بقرص نباتي.", "Etsiz: Fish & Chips, bitkisel köfteli burgerler.", "Sin carne: Fish & Chips, hamburguesas en versión vegetal.", "Ohne Fleisch: Fish & Chips, Burger mit pflanzlichem Patty.", "Tanpa daging: Fish & Chips, burger dengan patty nabati.", "گوشت کے بغیر: Fish & Chips، نباتاتی پیٹی والے برگر۔", "Senza carne: Fish & Chips, burger in versione vegetale.", "Sem carne: Fish & Chips, hambúrgueres em versão vegetal.", "Zonder vlees: Fish & Chips, burgers in plantaardige versie.", "Без мяса: Fish & Chips, бургеры с растительной котлетой.", "بدون گوشت: Fish & Chips، برگرها با استیک گیاهی.", "Bez mesa: Fish & Chips, burgeri u verziji s biljnim odreskom.", "Pa mish: Fish & Chips, burgerë në version me biftek bimor.", "Tanpa daging: Fish & Chips, burger versi stik berasaskan tumbuhan.", "মাংস ছাড়া: Fish & Chips, উদ্ভিজ্জ প্যাটির বার্গার।", "Bila nyama: Fish & Chips, baga zenye kipande cha mimea."], ["Aucune information fiable trouvée sur le halal.", "No reliable information found about halal.", "لم يُعثر على أي معلومات موثوقة عن الحلال.", "Helal konusunda güvenilir bilgi bulunamadı.", "No se ha encontrado información fiable sobre el halal.", "Keine verlässlichen Informationen zu Halal gefunden.", "Tidak ditemukan informasi tepercaya tentang kehalalan.", "حلال کے بارے میں کوئی قابلِ اعتماد معلومات نہیں ملیں۔", "Nessuna informazione affidabile trovata sull'halal.", "Nenhuma informação fiável encontrada sobre o halal.", "Geen betrouwbare informatie over halal gevonden.", "Достоверной информации о халяле не найдено.", "هیچ اطلاعات معتبری دربارهٔ حلال یافت نشد.", "Nisu pronađene pouzdane informacije o halalu.", "Nuk u gjet asnjë informacion i besueshëm për hallallin.", "Tiada maklumat yang boleh dipercayai ditemui tentang status halal.", "হালাল সম্পর্কে কোনো নির্ভরযোগ্য তথ্য পাওয়া যায়নি।", "Hakuna taarifa ya kuaminika iliyopatikana kuhusu halali."], ["Aucun Burger King de France n'est certifié halal (presse, 2026).", "No Burger King in France is halal-certified (press, 2026).", "لا يوجد أي مطعم Burger King في فرنسا معتمد حلالًا (الصحافة، 2026).", "Fransa'daki hiçbir Burger King helal sertifikalı değil (basın, 2026).", "Ningún Burger King de Francia tiene certificación halal (prensa, 2026).", "Kein Burger King in Frankreich ist halal-zertifiziert (Presse, 2026).", "Tidak ada Burger King di Prancis yang bersertifikat halal (pers, 2026).", "فرانس کا کوئی Burger King حلال سند یافتہ نہیں (پریس، 2026)۔", "Nessun Burger King in Francia è certificato halal (stampa, 2026).", "Nenhum Burger King em França tem certificação halal (imprensa, 2026).", "Geen enkele Burger King in Frankrijk is halal gecertificeerd (pers, 2026).", "Ни один Burger King во Франции не имеет халяльной сертификации (пресса, 2026).", "هیچ Burger King در فرانسه گواهی حلال ندارد (مطبوعات، 2026).", "Nijedan Burger King u Francuskoj nema halal certifikat (štampa, 2026).", "Asnjë Burger King në Francë nuk është i certifikuar hallall (shtypi, 2026).", "Tiada Burger King di Perancis yang disahkan halal (akhbar, 2026).", "ফ্রান্সের কোনো Burger King হালাল সনদপ্রাপ্ত নয় (সংবাদমাধ্যম, 2026)।", "Hakuna Burger King nchini Ufaransa iliyothibitishwa halali (vyombo vya habari, 2026)."], ["Sans viande : Veggie Burger.", "Meat-free: Veggie Burger.", "بدون لحم: Veggie Burger.", "Etsiz: Veggie Burger.", "Sin carne: Veggie Burger.", "Ohne Fleisch: Veggie Burger.", "Tanpa daging: Veggie Burger.", "گوشت کے بغیر: Veggie Burger۔", "Senza carne: Veggie Burger.", "Sem carne: Veggie Burger.", "Zonder vlees: Veggie Burger.", "Без мяса: Veggie Burger.", "بدون گوشت: Veggie Burger.", "Bez mesa: Veggie Burger.", "Pa mish: Veggie Burger.", "Tanpa daging: Veggie Burger.", "মাংস ছাড়া: Veggie Burger।", "Bila nyama: Veggie Burger."], ["Carte non certifiée halal selon la presse ; à vérifier sur place.", "Menu not halal-certified according to the press; check on site.", "القائمة غير معتمدة حلالًا بحسب الصحافة؛ يُرجى التحقق في المكان.", "Basına göre menü helal sertifikalı değil; yerinde kontrol edin.", "Carta sin certificación halal según la prensa; compruébelo en el lugar.", "Speisekarte laut Presse nicht halal-zertifiziert; bitte vor Ort prüfen.", "Menu tidak bersertifikat halal menurut pers; periksa di tempat.", "پریس کے مطابق مینو حلال سند یافتہ نہیں؛ موقع پر تصدیق کر لیں۔", "Menu non certificato halal secondo la stampa; da verificare sul posto.", "Menu sem certificação halal segundo a imprensa; a verificar no local.", "Kaart volgens de pers niet halal gecertificeerd; ter plaatse na te gaan.", "По данным прессы, меню не сертифицировано как халяльное; уточняйте на месте.", "به گفتهٔ مطبوعات منو گواهی حلال ندارد؛ در محل بررسی کنید.", "Jelovnik nema halal certifikat prema štampi; provjerite na licu mjesta.", "Menu e pacertifikuar hallall sipas shtypit; verifikojeni në vend.", "Menu tidak disahkan halal menurut akhbar; sila semak di tempat itu.", "সংবাদমাধ্যম অনুযায়ী মেনু হালাল সনদপ্রাপ্ত নয়; সেখানে গিয়ে যাচাই করুন।", "Menyu haijathibitishwa halali kulingana na vyombo vya habari; hakikisha papo hapo."], ["Boissons uniquement ; aucune déclaration halal trouvée.", "Drinks only; no halal statement found.", "مشروبات فقط؛ لم يُعثر على أي تصريح بشأن الحلال.", "Yalnızca içecekler; helal beyanı bulunamadı.", "Solo bebidas; no se ha encontrado ninguna declaración halal.", "Nur Getränke; keine Halal-Angabe gefunden.", "Hanya minuman; tidak ditemukan pernyataan halal.", "صرف مشروبات؛ حلال کا کوئی اعلان نہیں ملا۔", "Solo bevande; nessuna dichiarazione halal trovata.", "Apenas bebidas; nenhuma declaração halal encontrada.", "Alleen dranken; geen halalverklaring gevonden.", "Только напитки; заявлений о халяле не найдено.", "فقط نوشیدنی؛ هیچ اعلامی دربارهٔ حلال یافت نشد.", "Samo pića; nije pronađena izjava o halalu.", "Vetëm pije; nuk u gjet asnjë deklaratë hallall.", "Minuman sahaja; tiada pengisytiharan halal ditemui.", "শুধু পানীয়; হালালের কোনো ঘোষণা পাওয়া যায়নি।", "Vinywaji pekee; hakuna tamko la halali lililopatikana."], ["Aucune offre halal annoncée ; jambon dans les menus Areas (document 2020).", "No halal offer announced; ham on Areas menus (2020 document).", "لا يوجد عرض حلال معلن؛ لحم الخنزير (جامبون) ضمن قوائم Areas (وثيقة 2020).", "Duyurulmuş helal seçenek yok; Areas menülerinde jambon var (2020 tarihli belge).", "Ninguna oferta halal anunciada; jamón en los menús de Areas (documento de 2020).", "Kein Halal-Angebot angekündigt; Schinken in den Menüs von Areas (Dokument von 2020).", "Tidak ada penawaran halal yang diumumkan; ham ada di menu Areas (dokumen 2020).", "حلال کی کوئی پیشکش اعلان شدہ نہیں؛ Areas کے مینو میں ہیم ہے (دستاویز 2020)۔", "Nessuna offerta halal dichiarata; prosciutto nei menu Areas (documento 2020).", "Nenhuma oferta halal anunciada; presunto nos menus Areas (documento de 2020).", "Geen halalaanbod aangekondigd; ham in de menu's van Areas (document 2020).", "Халяльное предложение не заявлено; в меню Areas есть ветчина (документ 2020 г.).", "هیچ گزینهٔ حلالی اعلام نشده؛ در منوهای Areas ژامبون هست (سند 2020).", "Nema najavljene halal ponude; šunka u menijima Areas (dokument iz 2020).", "Asnjë ofertë hallall e shpallur; proshutë në menutë e Areas (dokument i vitit 2020).", "Tiada tawaran halal diumumkan; ham dalam menu Areas (dokumen 2020).", "কোনো হালাল খাবারের ঘোষণা নেই; Areas-এর মেনুতে হ্যাম আছে (2020 সালের নথি)।", "Hakuna huduma ya halali iliyotangazwa; hemu ipo kwenye menyu za Areas (hati ya 2020)."], ["Aucune offre halal annoncée ; les boutiques Repsol vendent du jambon.", "No halal offer announced; Repsol shops sell ham.", "لا يوجد عرض حلال معلن؛ متاجر Repsol تبيع لحم الخنزير (جامبون).", "Duyurulmuş helal seçenek yok; Repsol mağazaları jambon satıyor.", "Ninguna oferta halal anunciada; las tiendas Repsol venden jamón.", "Kein Halal-Angebot angekündigt; die Repsol-Shops verkaufen Schinken.", "Tidak ada penawaran halal yang diumumkan; toko Repsol menjual ham.", "حلال کی کوئی پیشکش اعلان شدہ نہیں؛ Repsol کی دکانوں میں ہیم فروخت ہوتا ہے۔", "Nessuna offerta halal dichiarata; i negozi Repsol vendono prosciutto.", "Nenhuma oferta halal anunciada; as lojas Repsol vendem presunto.", "Geen halalaanbod aangekondigd; de Repsol-winkels verkopen ham.", "Халяльное предложение не заявлено; в магазинах Repsol продаётся ветчина.", "هیچ گزینهٔ حلالی اعلام نشده؛ فروشگاه‌های Repsol ژامبون می‌فروشند.", "Nema najavljene halal ponude; prodavnice Repsol prodaju šunku.", "Asnjë ofertë hallall e shpallur; dyqanet Repsol shesin proshutë.", "Tiada tawaran halal diumumkan; kedai Repsol menjual ham.", "কোনো হালাল খাবারের ঘোষণা নেই; Repsol-এর দোকানে হ্যাম বিক্রি হয়।", "Hakuna huduma ya halali iliyotangazwa; maduka ya Repsol huuza hemu."], ["Sans viande : pain, snacks, eau et boissons.", "Meat-free: bread, snacks, water and drinks.", "بدون لحم: خبز، وجبات خفيفة، ماء ومشروبات.", "Etsiz: ekmek, atıştırmalıklar, su ve içecekler.", "Sin carne: pan, aperitivos, agua y bebidas.", "Ohne Fleisch: Brot, Snacks, Wasser und Getränke.", "Tanpa daging: roti, camilan, air, dan minuman.", "گوشت کے بغیر: روٹی، اسنیکس، پانی اور مشروبات۔", "Senza carne: pane, snack, acqua e bevande.", "Sem carne: pão, snacks, água e bebidas.", "Zonder vlees: brood, snacks, water en dranken.", "Без мяса: хлеб, снеки, вода и напитки.", "بدون گوشت: نان، تنقلات، آب و نوشیدنی.", "Bez mesa: hljeb, grickalice, voda i pića.", "Pa mish: bukë, ushqime të lehta, ujë dhe pije.", "Tanpa daging: roti, snek, air dan minuman.", "মাংস ছাড়া: রুটি, স্ন্যাকস, পানি ও পানীয়।", "Bila nyama: mkate, vitafunio, maji na vinywaji."]];
 NT56.forEach(row => { let d = DICT.get(row[0]); if (!d) { d = {}; DICT.set(row[0], d); } L19.forEach((l, i) => { if (row[i + 1]) d[l] = row[i + 1]; }); });
 
+
+/* ================= v57a : accueil et résultats — rangement visuel, aucune donnée nouvelle ================= */
+{
+  const _set57 = Sheet.set;
+  Sheet.set = function(state){ const r = _set57.apply(this, arguments); $("#app").classList.toggle("full57", state === "full"); return r; };
+  const once57 = card => { /* « Prière en cours » + « Isha · en cours » : l'étiquette le dit déjà */
+    const big = card && card.querySelector(".big"); if (!big) return;
+    const sp = big.querySelectorAll("span");
+    if (sp.length === 2 && sp[1].textContent.trim() === "en cours") { while (sp[0].nextSibling) sp[0].nextSibling.remove(); }
+  };
+  const _home57 = renderHome;
+  renderHome = function(body){ const r = _home57.apply(this, arguments); once57($("#prayerNow")); return r; };
+  const _res57 = renderResults;
+  renderResults = function(body){
+    const r = _res57.apply(this, arguments);
+    const v = (body || document).querySelector(".view.one"); if (!v) return r;
+    const pc = v.querySelector(":scope > .prayer-card.sky22"); if (pc) pc.classList.add("row57");
+    /* l'essai de l'Alhambra (démonstration) passe après la réponse */
+    const tr = v.querySelector(":scope > #try36"), ls = v.querySelector("#listSlot"); if (tr && ls) ls.after(tr);
+    const ans = v.querySelector(".ans:not(.empty)");
+    if (ans) {
+      const go = ans.querySelector("#goNow"), bt = ans.querySelector(".ansbtns");
+      if (go && !go.closest(".act57")) { const a = document.createElement("div"); a.className = "act57"; go.before(a); a.append(go); if (bt) a.append(bt); ans.append(a);
+        /* le bloc adhan / iqama arrive juste après, devant « Y aller » : il reste au-dessus de la barre */
+        const up = () => { const q = a.querySelector(".iq54"); if (q) a.before(q); }; up(); new MutationObserver(up).observe(a, {childList: true}); }
+      /* « jusqu'à 06:49 » est déjà écrit juste au-dessus */
+      const m = ans.querySelector(".hj.ok .hjmsg"), end = m && m.querySelector("b"), up = ans.querySelector(".ansnums");
+      if (end && up && up.textContent.includes(end.textContent)) { const s = m.querySelector("span"); while (s.nextSibling) s.nextSibling.remove(); }
+    }
+    return r;
+  };
+}
+
+/* ===== v57b : fiche d'une mosquée, guidage, horaires — passe visuelle ===== */
+/* 1. Horaires : un seul groupe, colonnes Adhan / Iqama */
+{
+  const _iqTimes57b = iqTimes54;
+  iqTimes54 = function(root){
+    _iqTimes57b(root);
+    const b = root.querySelector("#tmBody"); if (!b) return;
+    /* 7 jours : « iq. » une fois par ligne, sous le jour, au lieu de cinq */
+    b.querySelectorAll(".wk24 .wkr").forEach(row => {
+      const h = row.firstElementChild; let any = false;
+      row.querySelectorAll(".iqc54").forEach(i => { any = true; if (!i.querySelector(".sr57")) i.innerHTML = `<span class="sr57">iq. </span>${esc(i.textContent.replace(/^iq\.\s*/, ""))}`; });
+      if (any && !h.querySelector(".iql57")) h.insertAdjacentHTML("beforeend", `<i class="iql57" aria-hidden="true">iq.</i>`);
+    });
+    const ul = b.querySelector(".tm24"); if (!ul) { b.dataset.iq54 = b.innerHTML.length + ""; return; }
+    if (!b.querySelector(".tmh57")) ul.insertAdjacentHTML("beforebegin", `<div class="tmh57" aria-hidden="true"><span></span><span>Adhan</span><span class="cap57">iqama</span></div>`);
+    ul.querySelectorAll(":scope > li").forEach(li => {
+      const inB = li.querySelector("b .iqc54"), out = li.querySelector(":scope > .iqc54");
+      if (!inB) return;
+      if (out) { inB.remove(); return; }
+      const t = inB.textContent.replace(/^iq\.\s*/, "");
+      inB.innerHTML = `<span class="sr57">iq. </span>${esc(t)}`;
+      li.append(inB);
+    });
+    b.dataset.iq54 = b.innerHTML.length + "";
+  };
+  const _openTimes57b = openTimes;
+  openTimes = function(){
+    const r = _openTimes57b.apply(this, arguments);
+    const th = document.querySelector("#overlayRoot .th24"); if (!th) return r;
+    /* date, puis date hégirienne, puis ville : une ligne chacune, sans coupure au milieu */
+    const sub = th.querySelector(".sub"), parts = sub ? [...sub.querySelectorAll(":scope > .notr")] : [];
+    if (parts.length === 2) {
+      const h = document.createElement("span"); h.className = "sub"; h.append(parts[1]);
+      sub.replaceChildren(parts[0]); sub.after(h);
+    }
+    iqTimes54(document);
+    return r;
+  };
+}
+
+/* 2. Fiche : en-tête compact, horaires d'arrivée d'abord, sections dans un seul groupe */
+setTimeout(() => {
+  const _renderDetail57b = renderDetail;
+  renderDetail = function(body){
+    const r = _renderDetail57b.apply(this, arguments);
+    const v = body && body.querySelector(".view"), hero = v && v.querySelector(":scope > .hero");
+    if (!hero || v.classList.contains("d57")) return r;
+    v.classList.add("d57");
+    const q = s => v.querySelector(":scope > " + s);
+    /* en-tête : retour, nom, étoile */
+    const vt = q(".view-title"), bk = vt && vt.querySelector(".back"), eb = vt && vt.querySelector(".eyebrow"), fav = q(".fav22");
+    const tx = document.createElement("div"); tx.className = "htx57"; tx.append(...hero.childNodes);
+    if (eb) tx.prepend(eb);
+    if (bk) hero.append(bk);
+    hero.append(tx);
+    if (fav) {
+      const on = fav.getAttribute("aria-pressed") === "true";
+      fav.setAttribute("aria-label", on ? "Mosquée préférée" : "Ajouter à mes mosquées préférées");
+      fav.innerHTML = ICON.star; hero.append(fav);
+    }
+    if (vt) vt.remove();
+    /* horaires d'arrivée */
+    const top = q(".anstop"), facts = q(".facts"), hj = q(".hj"), vd = q(".verdict"), tags = q(".tags");
+    if (facts) {
+      const box = document.createElement("section"); box.className = "arr57"; facts.before(box);
+      facts.firstElementChild.classList.add("main57");
+      const val = e => e.textContent.trim().replace(/^\+\s*/, "");
+      box.append(facts);
+      if (hj) box.append(hj);
+      if (top) {
+        const x = top.querySelector(".xbadge"), msg = hj && hj.querySelector(".hjmsg");
+        if (x && [...facts.querySelectorAll("strong")].some(c => val(c) === val(x))) x.remove();
+        const row = document.createElement("div"); row.className = "arm57"; row.append(top);
+        if (msg) {
+          [...msg.childNodes].forEach(n => { if (n.nodeType === 3 && n.nodeValue.trim() === "·") { n.previousElementSibling?.classList.add("l57"); n.remove(); } });
+          row.append(msg);
+        }
+        box.append(row);
+      }
+      if (vd) {
+        const t = vd.querySelector("#vt")?.textContent.trim(), m = box.querySelector(".hjmsg span")?.textContent.trim();
+        if (t && t === m) vd.hidden = true; else box.append(vd);
+      }
+      if (tags) { const c = v.querySelector(":scope > .card"); if (c) c.before(tags); }
+    }
+    /* « iqama » a sa traduction, « Iqama » non : même mot, majuscule posée en CSS */
+    const ih = v.querySelector(".iq54t .h span:last-child"); if (ih) { ih.className = "cap57"; ih.textContent = "iqama"; }
+    /* sections : un groupe à filets fins */
+    const cards = [...v.querySelectorAll(":scope > .card")];
+    if (cards.length) {
+      const g = document.createElement("div"); g.className = "grp57"; cards[0].before(g); g.append(...cards);
+    }
+    return r;
+  };
+}, 0);
+
+/* 3. Guidage : une seule carte — manœuvre, mosquée, temps restant, arrivée, prière */
+{
+  const _renderNav57b = renderNav;
+  renderNav = function(body){
+    const r = _renderNav57b.apply(this, arguments);
+    const N = S.nav, v = body && body.querySelector(".view"), nc = v && v.querySelector(".navcard");
+    if (!N || !nc || S.view !== "nav") return r;
+    v.classList.add("n57");
+    if (N.done) { nc.classList.add("done57"); return r; }
+    const dc = v.querySelector(".drivecard"), info = nc.querySelector("#navInfo"), prog = nc.querySelector(".prog");
+    info.classList.add("sr57");
+    info.insertAdjacentHTML("afterend", `<div class="nm57" aria-hidden="true"><div><small>Temps restant</small><b class="notr" id="nl57"></b></div><div><small>Arrivée</small><b class="notr" id="na57"></b></div></div>`);
+    if (dc) {
+      const man = dc.querySelector(".man25"), then = dc.querySelector(".then25"), dt = dc.querySelector(".dt"), dk = dc.querySelector(".dk"), dh = dc.querySelector(".dh");
+      if (man) { const w = document.createElement("div"); w.className = "mv57"; w.append(man); if (then) w.append(then); nc.prepend(w); }
+      if (dt) { dt.classList.add("nu57"); prog.after(dt); }
+      if (dk || dh) { const f = document.createElement("div"); f.className = "nf57"; if (dk) f.append(dk); if (dh) f.append(dh); nc.after(f); }
+      dc.remove();
+    }
+    updateNav();
+    return r;
+  };
+  const _updateNav57b = updateNav;
+  updateNav = function(){
+    const r = _updateNav57b.apply(this, arguments);
+    const N = S.nav, l = $("#nl57"), a = $("#na57"); if (!N || !l || !a) return r;
+    const m = S.ranked[S.sel], sec = N.leg === 1 ? m.toM : m.mToB;
+    const from = N.leg === 1 ? S.run.depart : new Date(m.finalArrive - m.mToB * 1000);
+    const L = DU(dur(sec * (1 - N.p) / 60)), A = hm(new Date(from.getTime() + sec * 1000));
+    if (l.textContent !== L) l.textContent = L;
+    if (a.textContent !== A) a.textContent = A;
+    return r;
+  };
+}
+
+/* ================= v57c : mode voyage — repères de mise en page (aucun texte ajouté) ================= */
+{
+  const deco57c = body => {
+    const v = body && body.querySelector(".vtl") && body.querySelector(".view");
+    if (!v) return;
+    v.classList.add("v57c");
+    /* « km 182 » : le mot et son nombre restent ensemble */
+    v.querySelectorAll(".pz36-road").forEach(r => {
+      if (r.querySelector(".km57")) return;
+      const s = r.querySelectorAll(":scope > span"), n = s[s.length - 1], k = n && n.previousElementSibling;
+      if (!k || s.length < 4) return;
+      const w = document.createElement("span"); w.className = "km57";
+      const dot = k.previousSibling; if (dot && dot.nodeType === 3) dot.data = "\u00a0· ";   // le point reste en fin de ligne
+      k.before(w); w.append(k, " ", n);
+    });
+    /* « fin à 15:09 », « Heure idéale 09:15 », « (+4 min de plus) » : un seul bloc, qui passe entier à la ligne */
+    const keep = (from, to) => {
+      const w = document.createElement("span"); w.className = "kp57";
+      const dot = from.previousSibling; if (dot && dot.nodeType === 3 && dot.data.trim() === "·") dot.data = "\u00a0· ";
+      from.before(w);
+      for (let x = from; x; ) { const y = x.nextSibling; w.append(x); if (x === to) break; x = y; }
+    };
+    v.querySelectorAll(".w36 > span > b:last-child, .gap38 > span > b:last-child, .pz36-drive > span > b:last-child").forEach(b => {
+      const p = b.previousElementSibling; if (p && p.tagName === "SPAN" && !p.classList.contains("kp57")) keep(p, b);
+    });
+    v.querySelectorAll(".al36 .d36 > span").forEach(l => {
+      const s = [...l.children], i = s.findIndex(x => x.textContent.trim().startsWith("("));
+      if (i <= 0) return;
+      const a = s[i], z = s[s.length - 1];
+      /* parenthèses hors des morceaux isolés : elles se retournent bien en arabe */
+      a.textContent = a.textContent.trim().slice(1); a.before("(");
+      if (z !== a && z.textContent.trim() === ")") { z.after(")"); z.remove(); }
+      const w = document.createElement("span"); w.className = "kp57"; const o = a.previousSibling; o.before(w);
+      for (let x = o; x; ) { const y = x.nextSibling; w.append(x); x = y; }
+    });
+  };
+  setTimeout(() => {
+    const _rv57c = renderVoyage;
+    renderVoyage = function(body){ const r = _rv57c.apply(this, arguments); try { deco57c(body); } catch (e) { console.error(e); } return r; };
+  }, 0);
+}
+
+/* ================= v57d : réglages et présentation — repères de style, retour depuis la Qibla ================= */
+let QSET57 = false;
+function mark57d(){
+  const p = document.querySelector("#overlayRoot .panel"); if (!p || p.classList.contains("s57d")) return p;
+  p.classList.add("s57d");
+  const h2 = p.querySelector("header h2"), b = p.querySelector(".pbody"); if (!h2 || !b) return p;
+  /* changement de page : le contenu entre en douceur, la hauteur ne bouge pas */
+  const id = () => (h2.querySelector(".hback") ? "1" : "0") + h2.textContent; let was = id();
+  new MutationObserver(() => {
+    const now = id(); if (now === was) return; was = now;
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches || !b.animate) return;
+    b.animate([{opacity: .25, transform: "translateY(6px)"}, {opacity: 1, transform: "none"}], {duration: 190, easing: "cubic-bezier(.2,.8,.2,1)"});
+  }).observe(h2, {childList: true, subtree: true, characterData: true});
+  return p;
+}
+const _openSettings57d = openSettings;
+openSettings = function(...a){ const r = _openSettings57d(...a); mark57d(); return r; };
+const _openQibla57d = openQibla;
+openQibla = function(...a){
+  const r = _openQibla57d(...a), p = mark57d(), from = QSET57; QSET57 = false;
+  const h2 = p && p.querySelector("header h2");
+  /* ouverte depuis les réglages : même bouton de retour que les autres pages */
+  if (from && h2 && !h2.querySelector(".hback")) {
+    const t = h2.textContent;
+    h2.innerHTML = `<button type="button" class="hback" aria-label="Retour aux réglages">${ICON.back}</button><span></span>`;
+    h2.querySelector("span").textContent = t;
+    h2.querySelector(".hback").onclick = () => { p.querySelector("header > .back").click(); openSettings(); const sc = document.querySelector("#overlayRoot .sc37"); if (sc) cat37b(sc, "route"); };
+  }
+  return r;
+};
+if (EXTRA_PAGES.qibla) { const m = EXTRA_PAGES.qibla.mount; EXTRA_PAGES.qibla.mount = function(b){ QSET57 = true; return m.call(this, b); }; }
+/* présentation, écrans 2 et 3 : l'en-tête (points, titre ou scène) forme un seul bloc de couleur */
+const _step57d = step38a;
+step38a = function(root){
+  _step57d(root);
+  const inn = root.querySelector(".obin"); if (!inn || inn.querySelector(".hd57") || root.classList.contains("s38a0")) return;
+  const hd = document.createElement("div"); hd.className = "hd57";
+  const dots = inn.querySelector(".obdots"); if (!dots) return;
+  const parts = root.classList.contains("s38a1") ? [dots, inn.querySelector("h2"), inn.querySelector("h2 + p")] : [dots, inn.querySelector(".loc38")];
+  inn.prepend(hd); parts.forEach(e => e && hd.append(e));
+  fit38a(root);
+};
 
 if (window.L && window.adhan) boot();
 else document.getElementById("body").textContent = "La maquette n'a pas pu charger ses bibliothèques. Rechargez la page.";
